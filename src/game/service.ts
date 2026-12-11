@@ -121,8 +121,19 @@ export class GameService {
 
   // ------------------------------------------------------------ providers
 
+  /**
+   * Global AI defaults. Until a provider has been chosen in Settings, Claude is
+   * used automatically whenever an Anthropic key is configured; otherwise the
+   * offline demo narrator.
+   */
+  aiDefaults(): Partial<AiSettings> {
+    const stored = this.repo.getSetting<Partial<AiSettings>>("ai_defaults", {});
+    if (!stored.provider && this.secrets.get("anthropic")) return { ...stored, provider: "anthropic" };
+    return stored;
+  }
+
   aiFor(campaignId: string): AiSettings {
-    return resolveAi({ ...this.repo.getSetting<Partial<AiSettings>>("ai_defaults", {}), ...this.repo.getAiSettings(campaignId) });
+    return resolveAi({ ...this.aiDefaults(), ...this.repo.getAiSettings(campaignId) });
   }
 
   provider(ai: AiSettings): LLMProvider {
@@ -190,7 +201,7 @@ export class GameService {
    * result is returned for the player to review and edit; nothing is saved here.
    */
   async generateScenario(input: { description: string; fields?: Record<string, string> }): Promise<{ draft: unknown; issues: string[] }> {
-    const ai = resolveAi(this.repo.getSetting<Partial<AiSettings>>("ai_defaults", {}));
+    const ai = resolveAi(this.aiDefaults());
     const example = fs.readFileSync(path.join(this.opts.scenariosDir, "northern-academy.json"), "utf8");
     const fields = Object.entries(input.fields ?? {}).filter(([, v]) => v?.trim()).map(([k, v]) => `${k}: ${v}`).join("\n");
     const prompt = `${SCENARIO_GEN_PROMPT}\n\n## Format example (a different scenario; copy the structure, not the content)\n${example}\n\n## The user's description\n${input.description}\n${fields ? `\n## Guided answers\n${fields}` : ""}\n\nReturn only the JSON object.`;

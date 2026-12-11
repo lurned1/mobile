@@ -115,13 +115,11 @@ PostgreSQL + pgvector would only be justified for a hosted multi-user version.
 The System windows, names, scenario and art direction are original. "Solo Leveling-inspired" is interpreted as *genre conventions* (status windows, daily quests, hidden skills), not its characters, terms or visuals.
 
 <a id="d-012"></a>
-## D-012: Phone play through the local server (PWA later)
+## D-012: Web UI only, personal use
 
-**Context:** the repository is named `mobile`, but the brief asked for local functionality without paid hosting.
-
-**Decision:** a responsive web UI. Phones connect to the computer running the server over the LAN (`EVERWAKE_HOST=0.0.0.0`). A native app or offline PWA is on the roadmap.
-
-**This needs your input:** see the open questions in PROJECT_STATUS.md.
+**Confirmed by the owner (2026-12-11):**
+- The web UI is the target, with phones connecting over the home network (`EVERWAKE_HOST=0.0.0.0`).
+- No PWA, native app, hosting, accounts or authentication.
 
 <a id="d-013"></a>
 ## D-013: Default models
@@ -131,3 +129,5 @@ The System windows, names, scenario and art direction are original. "Solo Leveli
 - Other providers have equivalent defaults.
 
 Everything is configurable per campaign, and the demo provider runs without any key.
+
+**Confirmed by the owner (2026-12-11): Claude is the provider.** Once an Anthropic key is present and no provider has been chosen explicitly, the global default switches from the demo narrator to Claude (`GameService.aiDefaults()`). Because Anthropic has no embeddings endpoint, local embeddings are the main next step for paraphrase recall.

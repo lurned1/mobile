@@ -11,7 +11,7 @@ Everwake is a working, installable local game with a full gameplay loop:
 - a progression, quest, relationship and world simulation;
 - a responsive web UI.
 
-All 33 automated tests pass; typecheck and the production build pass.
+All 34 automated tests pass; typecheck and the production build pass.
 
 ## Phase checklist
 
@@ -46,31 +46,27 @@ All 33 automated tests pass; typecheck and the production build pass.
 - [x] Token and cost tracking
 - [ ] Real-provider playtesting (needs an API key)
 - [ ] Vector index for very large campaigns (brute-force cosine today)
-- [ ] Installable PWA / native mobile app
 - [ ] Named manual save slots beyond branches, duplicates and exports (see Known issues)
 
-## Decisions that need your input
+## Decisions (confirmed 2026-12-11)
 
-1. **Which AI provider and key** to use for real play. The game is tested only with the offline demo narrator. Real narration quality, cost and latency are unmeasured until a key is added: *Home → AI settings*, or `.env`.
-2. **Mobile target.** Today phones play through the browser while a computer runs the server on the same network. Do you want:
-   - an installable offline PWA with on-device storage;
-   - a native wrapper (Capacitor);
-   - or a hosted version, which needs accounts and a paid host?
+- **AI provider: Claude.** It is used automatically once an Anthropic key is set. Other providers stay available but are not the focus.
+- **Platform: web.** Play in a browser on the computer running the server, or on a phone over the home network. No PWA, native app or hosted version is planned.
+- **Personal use only.** No accounts, multi-user support or public hosting.
+- **Research identification confirmed:** OOC = *OOC: The Playable Anime* (Wrtn); Manhua Life = *Manhua Life – Life Simulator* (iOS).
 
-   The repository's name (`mobile`) suggests this matters.
-3. **Confirm the apps I identified.**
-   - "OOC" = **OOC: The Playable Anime** by Wrtn (Android).
-   - "Manhua Life" = **Manhua Life – Life Simulator** (iOS), a non-AI, choice-driven life sim.
+## Open items
 
-   Both matches are high-confidence, but app-store pages couldn't be fetched directly. If you meant different apps, tell me. See [docs/RESEARCH.md](docs/RESEARCH.md#identifying-ooc-and-manhua-life).
-4. **The repository is public.** Your saves and keys stay local (git-ignored), but the code and docs are visible to anyone. Make it private on GitHub if you prefer.
+- **Real-provider playtest with Claude** once a key is added. Narration quality, latency and cost per turn are still unmeasured.
+- **Semantic recall:** Anthropic has no embeddings endpoint, so paraphrase recall needs local embeddings (see the roadmap).
+- The GitHub repository is currently public. For personal use you may want to make it private (GitHub → Settings → Danger Zone → Change visibility). Saves and keys are never committed either way.
 
 ## Known issues and limitations
 
 - Keyword retrieval misses pure paraphrases unless embeddings are enabled. Anthropic has no embedding endpoint, so use OpenAI, Gemini or a local model for embeddings.
 - Vector search is brute-force. It is fine for tens of thousands of memories but slow at 100k+.
 - `node:sqlite` is experimental in Node 22/23 and prints a warning at startup.
-- The server has no authentication. Bind it to `0.0.0.0` only on a trusted network.
+- The server has no authentication, by design (personal use). Bind it to `0.0.0.0` only on your home network.
 - Validator heuristics are English-only and can produce false positives. They are shown as warnings, and soft issues never block a turn.
 - "Save slots" are implemented as branches, campaign duplicates and exports, rather than a separate slot list.
 - The demo narrator is a deterministic stand-in for testing. It is not representative of real story quality.

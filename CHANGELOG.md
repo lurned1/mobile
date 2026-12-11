@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Claude becomes the default narrator automatically once an Anthropic key is configured.
+- Documented the owner's decisions: Claude only, web UI only, personal use.
+
 ## 0.1.0 (2026-12-11)
 
 First playable version.

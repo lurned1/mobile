@@ -14,7 +14,7 @@ The tests use the **demo narrator** and an **in-memory database**, so they are d
 
 Everything in **Measured** was run in this repository's development container (Linux, Node 22). Everything in **Not yet measured** is a prediction or an open gap, labelled as such.
 
-### Measured: automated tests (33/33 passing)
+### Measured: automated tests (34/34 passing)
 
 | Requirement from the brief | Test |
 |---|---|
@@ -33,6 +33,7 @@ Everything in **Measured** was run in this repository's development container (L
 | Preventing duplicate submissions | `ignores duplicate submissions with the same client id`, `refuses a second concurrent turn` |
 | Exhausted context window | `never exceeds the context budget, even when tiny` |
 | Preserving personality over long sessions | `keeps character personalities fixed over a long session` (150 turns) |
+| Claude used by default once a key is set | `uses Claude automatically once an Anthropic key is set…` |
 | Player agency | `rejects narration that writes the player's dialogue, and regenerates` |
 | Dead stay dead / invented abilities | `keeps the dead dead`, `rejects abilities the player does not have`, engine integrity tests |
 | Save/rollback reliability | `undo and redo restore the exact state`, `state rebuilt from snapshots + event replay equals the stored head` |

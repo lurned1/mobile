@@ -54,7 +54,7 @@ export function createApp(svc: GameService, db: Db, dataDir: string) {
 
   app.get("/api/settings", (c) =>
     c.json({
-      ai: resolveAi(svc.repo.getSetting<Partial<AiSettings>>("ai_defaults", {})),
+      ai: resolveAi(svc.aiDefaults()),
       providers: PROVIDER_DEFAULTS,
       keys: svc.secrets.status(),
       ui: svc.repo.getSetting("ui", {}),

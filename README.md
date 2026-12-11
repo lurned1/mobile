@@ -30,7 +30,9 @@ For development, `npm run dev` starts the API server with auto-reload and the Vi
 
 ### Connecting an AI model
 
-Open **AI setup** on the home screen, choose a provider and paste a key. Keys are stored only on your machine, in `data/secrets.json` (file mode 0600). They are never sent back to the browser. You can also put keys in a `.env` file instead; see [`.env.example`](.env.example).
+**Using Claude (recommended):** create an API key in the Claude Console, then either paste it under **AI setup** on the home screen or put `ANTHROPIC_API_KEY=…` in `.env`. Once a key is set and no other provider has been chosen, Everwake uses Claude automatically: Claude Opus 5.5 narrates, and Claude Haiku 5.5 handles cheap background work such as summaries. Existing campaigns switch over too.
+
+Other providers: open **AI setup** on the home screen, choose a provider and paste a key. Keys are stored only on your machine, in `data/secrets.json` (file mode 0600). They are never sent back to the browser. You can also put keys in a `.env` file instead; see [`.env.example`](.env.example).
 
 | Provider | Default narrator / utility models | Notes |
 |---|---|---|

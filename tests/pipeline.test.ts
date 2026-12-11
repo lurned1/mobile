@@ -314,4 +314,15 @@ describe("long-term memory", () => {
     const s2 = repo.getHead(id).state;
     expect(buildContext(repo, s2, id, { budget: 12000, playerText: q }).text).toMatch(/named Tomas\./);
   });
+
+  it("uses Claude automatically once an Anthropic key is set, unless another provider was chosen", () => {
+    const { svc, repo } = makeService();
+    expect(svc.aiDefaults().provider ?? "demo").toBe("demo");
+    svc.secrets.set("anthropic", "sk-ant-test-placeholder");
+    expect(svc.aiDefaults().provider).toBe("anthropic");
+    const id = newCampaign(svc);
+    expect(svc.aiFor(id).mainModel).toBe("claude-opus-5-5");
+    repo.setSetting("ai_defaults", { provider: "demo" });
+    expect(svc.aiDefaults().provider).toBe("demo");
+  });
 });
