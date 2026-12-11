@@ -206,7 +206,7 @@ function narrate(d: NarrateInput, fault?: string): Narration {
 
   const lookedRecently = d.recent.slice(-2).some((r) => loc.description && r.includes(loc.description));
   if (moved || (d.mode === "observe" && !lookedRecently)) {
-    parts.push(`${loc.description} It is ${timeOfDayLabel(s.minute, s.calendar)}; outside, ${weatherFor(s)}.`);
+    parts.push(`${loc.description} ${rng.pick([`It is ${timeOfDayLabel(s.minute, s.calendar)}, ${weatherFor(s)} outside.`, `Outside it is ${weatherFor(s)}.`, `The ${timeOfDayLabel(s.minute, s.calendar)} light is thin; ${weatherFor(s)} beyond the windows.`])}`);
     if (here.length) parts.push(`${here.map((n) => n.name).join(" and ")} ${here.length > 1 ? "are" : "is"} here, ${here.map((n) => npcLocation(s, n).activity).filter(Boolean)[0] ?? "busy with their own business"}.`);
     else parts.push(rng.pick([`No one else is around.`, `The place is quiet.`, `You have the room to yourself for now.`]));
     out.scene_changed = moved;
@@ -280,7 +280,7 @@ function narrate(d: NarrateInput, fault?: string): Narration {
     } else parts.push(`You turn up nothing of real use, though you get a better sense of the place.`);
   }
 
-  if (!parts.length) parts.push(rng.pick([`You do it. ${loc.name} is quiet around you.`, `You go about it without incident.`, `It's done. A ${weatherFor(s)} day continues outside.`]));
+  if (!parts.length) parts.push(rng.pick([`You do it. ${loc.name} is quiet around you.`, `You go about it without incident.`, `It's done. Outside, the day goes on (${weatherFor(s)}).`]));
 
   // Fault injection for validator tests.
   if (fault === "dialogue_for_player") parts.push(`You say, "I'll handle everything myself, don't worry."`);
@@ -369,10 +369,10 @@ function scenarioDraft({ description, fields }: { description: string; fields: R
     customRules: fields.rules ? fields.rules.split(/\n+/).filter(Boolean) : [],
     canon: fields.powerSystem ? [{ title: "Power system", text: fields.powerSystem, locked: true }] : [],
     progression: { mode: fields.progressionMode === "off" || fields.progressionMode === "subtle" ? fields.progressionMode : "system" },
-    settings: { difficulty: ["easy", "normal", "hard", "brutal"].includes(fields.difficulty) ? fields.difficulty : "normal" },
+    settings: { difficulty: ["story", "balanced", "hard", "brutal"].includes(fields.difficulty) ? fields.difficulty : "balanced" },
     character: { startLocations: ["start"] },
     locations: [
-      { key: "start", name: start, kind: "area", description: `${start}. (Demo draft: describe this place.)`, connections: [{ to: "nearby", minutes: 10 }] },
+      { key: "start", name: start, kind: "wilderness", description: `${start}. (Demo draft: describe this place.)`, connections: [{ to: "nearby", minutes: 10 }] },
       { key: "nearby", name: "Nearby Settlement", kind: "district", description: "A settlement a short walk away. (Demo draft: describe it.)", connections: [{ to: "start", minutes: 10 }] },
     ],
     npcs: [{ key: "companion", name: companion, importance: 2, location: "start", occupation: "", personality: { traits: ["reserved"], speech: "plain", values: [], flaws: [] }, goals: ["Pursue their own business"] }],

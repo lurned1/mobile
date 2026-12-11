@@ -10,6 +10,7 @@ import { ZodError } from "zod";
 import { backupDb, type Db } from "../db/db";
 import { PROVIDER_DEFAULTS, resolveAi, type SecretName } from "../ai/registry";
 import { AiRefusalError, AiUnavailableError, AiFormatError } from "../ai/providers/types";
+import { DEFAULT_ATTRIBUTES } from "../engine/scenario";
 import { GameError, type GameService, type SystemAction } from "../game/service";
 import { ConflictError } from "../db/repo";
 import type { AiSettings } from "../shared/api";
@@ -75,7 +76,11 @@ export function createApp(svc: GameService, db: Db, dataDir: string) {
 
   // ------------------------------------------------------------------ scenarios
   app.get("/api/scenarios", (c) => c.json(svc.listScenarios()));
-  app.get("/api/scenarios/:sid", (c) => c.json(svc.getScenario(c.req.param("sid"))));
+  app.get("/api/scenarios/:sid", (c) => {
+    const sc = svc.getScenario(c.req.param("sid"));
+    // The character creator needs the attribute list even when a scenario uses the defaults.
+    return c.json({ ...sc, resolvedAttributes: sc.progression.attributes?.length ? sc.progression.attributes : DEFAULT_ATTRIBUTES });
+  });
   app.post("/api/scenarios", async (c) => c.json(svc.saveCustomScenario(await body(c))));
   app.delete("/api/scenarios/:sid", (c) => {
     svc.deleteCustomScenario(c.req.param("sid"));

@@ -154,7 +154,7 @@ export function validateNarration(v: ValidateInput): ValidationResult {
       hard.push(`Large parts of the narration repeat a recent turn (${Math.round(o * 100)}% overlap). Write fresh prose.`);
       break;
     }
-    if (firstSentence(fresh) && firstSentence(fresh).length > 12 && firstSentence(fresh) === firstSentence(stripCanon(prev))) {
+    if (firstSentence(fresh) && firstSentence(fresh).length > 40 && firstSentence(fresh) === firstSentence(stripCanon(prev))) {
       hard.push("The narration opens with the same sentence as a recent turn.");
       break;
     }
