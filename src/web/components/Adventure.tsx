@@ -60,7 +60,7 @@ export function Adventure() {
 
   return (
     <div className="flex flex-col min-h-0 h-full">
-      <div ref={feedRef} onScroll={onScroll} className="flex-1 overflow-y-auto">
+      <div ref={feedRef} onScroll={onScroll} className="flex-1 overflow-y-auto" aria-live="polite" aria-label="Story">
         <div className="mx-auto px-4 sm:px-6 pt-6 pb-4" style={{ maxWidth: prefs.narrowColumn ? 760 : 1040, fontSize: prefs.fontSize }}>
           {turns[0] && turns[0].depth > 0 && (
             <div className="text-center mb-6">

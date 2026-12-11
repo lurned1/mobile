@@ -9,6 +9,7 @@
     "test": "vitest run",
     "typecheck": "tsc -p .",
     "tables": "tsx scripts/progression-table.ts",
+    "bench:memory": "tsx scripts/benchmark-memory.ts",
     "smoke": "tsx scripts/smoke.ts"
   },
   "repository": {

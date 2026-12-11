@@ -293,4 +293,25 @@ describe("long-term memory", () => {
     const ctx = buildContext(repo, s, id, { budget: 12000, playerText: "Elias" });
     for (const trait of before.traits) expect(ctx.text).toContain(trait);
   });
+
+  it("resolves conflicting memories: a corrected memory replaces the old version everywhere", async () => {
+    const { svc, repo } = makeService();
+    const id = newCampaign(svc);
+    svc.addMemory(id, { text: "Elias said his missing brother is named Tomas.", participants: ["Elias"], importance: 8, tags: ["Elias", "brother"] });
+    const key = svc.listMemories(id, {}).find((m) => /named Tomas/.test(m.text))!.key;
+    svc.updateMemory(id, key, { text: "Elias said his missing brother is named Teodor (not Tomas — corrected)." });
+    const s = repo.getHead(id).state;
+    const q = "What is the name of Elias's brother?";
+    const hits = retrieveMemories(repo, s, id, { text: q, presentNpcIds: [], mentionedIds: mentionedEntities(s, q), locationId: s.player.locationId, limit: 12, excludeAfterDepth: Infinity, queryVector: null } as never);
+    const versions = hits.filter((h) => h.memory.key === key);
+    expect(versions).toHaveLength(1);
+    expect(versions[0].memory.text).toMatch(/Teodor/);
+    const ctx = buildContext(repo, s, id, { budget: 12000, playerText: q });
+    expect(ctx.text).toMatch(/Teodor/);
+    expect(ctx.text).not.toMatch(/named Tomas\./);
+    // Undoing the correction brings the original back: edits are versioned, not destructive.
+    await svc.undo(id);
+    const s2 = repo.getHead(id).state;
+    expect(buildContext(repo, s2, id, { budget: 12000, playerText: q }).text).toMatch(/named Tomas\./);
+  });
 });

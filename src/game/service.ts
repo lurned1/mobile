@@ -907,6 +907,7 @@ export class GameService {
 
   importCampaign(data: ReturnType<GameService["exportCampaign"]>): string {
     if (data?.format !== "everwake-campaign") throw new GameError("Not an Everwake campaign export.");
+    if (typeof data.version !== "number" || data.version > 1) throw new GameError(`This export uses format version ${data.version}, which this version of Everwake cannot read. Update Everwake and try again.`);
     const db = this.repo.db;
     const newId = `c_${crypto.randomBytes(6).toString("hex")}`;
     db.tx(() => {

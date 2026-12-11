@@ -21,6 +21,6 @@ for (let l = 1; l <= 100; l++) {
   const focused = 10 + Math.round(attrTotal / 2);
   const c10 = successChance(10, "moderate", l, p, "balanced");
   const cf = successChance(focused, "moderate", l, p, "balanced");
-  console.log(`| ${l} | ${xpToNext(l, p).toLocaleString()} | ${totalXpForLevel(l, p).toLocaleString()} | ${pts.attr} | ${pts.skill} | ${maxHp} | ${Math.round(c10 * 100)}% / ${Math.round(cf * 100)}% | ${questXp("moderate", l, p).toLocaleString()} |`);
+  console.log(`| ${l} | ${xpToNext(l, p).toLocaleString()} | ${totalXpForLevel(l, p).toLocaleString()} | ${pts.attr} | ${pts.skill} | ${maxHp} | ${Math.round(c10 * 100)}% / ${Math.round(cf * 100)}% | ${questXp("moderate", l, p, "balanced").toLocaleString()} |`);
 }
 console.log(`\nChallenge scale at level 1/25/50/100: ${[1, 25, 50, 100].map((l) => challengeScale(l, p).toFixed(2)).join(" / ")}`);
