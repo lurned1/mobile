@@ -170,7 +170,8 @@ export const DIFFICULTY_TARGET: Record<Difficulty, number> = {
  * for a character whose main attribute is typical for level N.
  */
 export function challengeScale(challengeLevel: number, p: ProgressionConfig): number {
-  const perLevel = (p.attrPointsPerLevel / Math.max(1, p.attributes.length)) * 4; // focused build
+  // a focused build puts about half of each level's points into its main attribute, however many attributes exist
+  const perLevel = p.attrPointsPerLevel * 0.5;
   return (10 + perLevel * Math.max(0, challengeLevel - 1)) / 10;
 }
 

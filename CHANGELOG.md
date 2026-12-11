@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Character creation uses dropdowns** for everything but the name (age, occupation, background, six appearance choices, two Big Five traits, strengths, weaknesses, goals), with *Randomize details*. Scenarios can override any list.
+- **Six default attributes** (STR, AGI, VIT, INT, PER, CHA): Luck and Willpower folded into Agility, Vitality and Perception. Existing campaigns keep their attributes.
+- Check difficulty scaling no longer depends on the number of attributes (balance unchanged at six).
 - **claude.ai artifact version:** plays with Claude on the owner's claude.ai plan, no API key. SQLite WASM in the page, chunked cloud saves with conflict detection, a sync badge, in-page confirmations, exports through downloads. `npm run build:artifact`.
 - Shared `SqlDb` interface; the test suite also runs on the WASM driver (`npm run test:wasm`).
 - Node-only APIs (`zlib`, `Buffer`, `crypto`) replaced with portable helpers.

@@ -30,7 +30,7 @@ A **check** has an attribute, a difficulty, an optional challenge level (the lev
 - **Effective attribute** = attribute + equipment, title and condition effects. Above the soft cap of 60, points count half.
 - **Target** = difficulty target × challenge scale.
   - Difficulty targets: trivial 0 (auto-success), easy 6, moderate 10, hard 15, very hard 22, legendary 33.
-  - Challenge scale = `(10 + 4·(attrPointsPerLevel / #attributes)·(challengeLevel − 1)) / 10`. A moderate check against a level-N challenge is a coin flip for a character who focused their points on that attribute.
+  - Challenge scale = `(10 + 0.5·attrPointsPerLevel·(challengeLevel − 1)) / 10`, i.e. it assumes a focused build puts half its points into its main attribute, whatever the number of attributes. A moderate check against a level-N challenge is a coin flip for a character who focused their points on that attribute.
 - **Chance** = `1 / (1 + (target / effective)^4)`, shifted by the difficulty setting (story +12%, hard −6%, brutal −12%), then clamped to **3%–97%**. Nothing is ever certain except trivial tasks.
 - **Skill bonus:** a relevant skill adds `checkBonusPerLevel × skill level` to the effective attribute.
 - **Outcome tiers** come from a seeded roll:
@@ -60,6 +60,21 @@ settingMult         = story 1.25, balanced 1, hard 0.9, brutal 0.8
 
 Experience requirements grow polynomially (exponent 1.6). Quest and action rewards are fractions of the current requirement, so **the pace is roughly constant**: about three moderate quests, or twenty moderate accomplishments, per level at every level. Diminishing returns come from the level-difference factor. Farming weak opponents is worth up to 90% less.
 
+### Attributes
+
+Six by default, following Solo Leveling's System stats (Strength, Agility, Vitality, Intelligence, Sense) plus D&D's Charisma:
+
+| Attribute | Covers |
+|---|---|
+| STR Strength | Physical power, lifting, striking, forcing |
+| AGI Agility | Speed, reflexes, balance, stealth, precision; critical chance |
+| VIT Vitality | Health, endurance, defense, recovery |
+| INT Intelligence | Reasoning, knowledge, magic or technical power |
+| PER Perception | Awareness, intuition, reading people, and willpower (like D&D's Wisdom) |
+| CHA Charisma | Persuasion, presence, deception, leadership |
+
+Luck and Willpower were folded in: critical chance moved to Agility (as in *Solo Leveling: Arise*), regeneration to Vitality, and mental resistance to Perception. Scenarios can still define their own attribute list. Campaigns started before this change keep the eight attributes they were created with.
+
 ### Points
 
 - Every level: **+3 attribute points** and **+1 skill point**.
@@ -75,9 +90,9 @@ Experience requirements grow polynomially (exponent 1.6). Quest and action rewar
 | Max stamina | 50 + 5·VIT + 2·level |
 | Defense | 2·VIT + equipment defense |
 | Speed | 10 + 0.5·AGI |
-| Critical chance | 5% + 45%·(1 − e^(−LUK/120)) |
-| Regeneration / hour | 2% + 0.05%·WIL of max |
-| Resistance | 60%·(1 − e^(−WIL/150)) |
+| Critical chance | 5% + 45%·(1 − e^(−AGI/120)) |
+| Regeneration / hour | 2% + 0.05%·VIT of max |
+| Resistance | 60%·(1 − e^(−PER/150)) |
 
 Level-ups fully restore HP, MP and stamina.
 
@@ -203,7 +218,13 @@ NPCs receive only facts they know. The player sees only facts they know. The gam
 
 ## 10. Character and scenario creation
 
-- **Characters:** name, age, appearance, background, personality, occupation, starting location (from the scenario's options), strengths, weaknesses, goals and free notes. Attributes use a **point-buy**: a pool of 10 by default. Lowering an attribute below the base (minimum base − 3) returns points.
+- **Characters:** the name is typed; everything else is chosen from dropdowns (with a *Randomize details* button), so every character is described in consistent terms the narrator can use:
+  - age; occupation; background (genre-neutral versions of D&D 5e backgrounds);
+  - appearance: build, height, eyes, hair colour, hair style, distinguishing feature;
+  - two personality traits from different Big Five dimensions (both poles of each: e.g. Curious/Practical, Outgoing/Reserved);
+  - one or two strengths, one or two weaknesses (D&D-style flaws);
+  - one or two goals, based on Reiss's 16 basic desires (power, curiosity, family, honour, vengeance…).
+  - Option lists live in `src/shared/characterOptions.ts`. A scenario can replace any list with `character.options` (the Northern Academy limits age to 16–20), and its `suggestedOccupations` become the occupation list. Attributes use a **point-buy**: a pool of 10 by default. Lowering an attribute below the base (minimum base − 3) returns points.
 - **Scenarios** can be written by hand as JSON, or drafted by the AI from a description plus optional guided answers:
   - title, genre and universe;
   - premise, power system and limits;

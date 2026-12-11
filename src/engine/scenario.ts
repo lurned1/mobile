@@ -31,10 +31,8 @@ export const DEFAULT_ATTRIBUTES: AttributeDef[] = [
   { key: "agi", name: "Agility", abbr: "AGI", description: "Speed, reflexes, balance, stealth, precision." },
   { key: "vit", name: "Vitality", abbr: "VIT", description: "Health, endurance, resistance to poison and fatigue." },
   { key: "int", name: "Intelligence", abbr: "INT", description: "Reasoning, knowledge, magic or technical power." },
-  { key: "per", name: "Perception", abbr: "PER", description: "Noticing, searching, reading people and situations." },
+  { key: "per", name: "Perception", abbr: "PER", description: "Awareness, intuition, reading people, and the willpower to resist fear or mental pressure." },
   { key: "cha", name: "Charisma", abbr: "CHA", description: "Persuasion, presence, deception, leadership." },
-  { key: "luk", name: "Luck", abbr: "LUK", description: "Fortune, critical moments, chance discoveries." },
-  { key: "wil", name: "Willpower", abbr: "WIL", description: "Resolve, mental resistance, focus, recovery." },
 ];
 
 export const DEFAULT_ROLES: DerivedRoles = {
@@ -43,9 +41,9 @@ export const DEFAULT_ROLES: DerivedRoles = {
   stamina: "vit",
   defense: "vit",
   speed: "agi",
-  crit: "luk",
-  regen: "wil",
-  resist: "wil",
+  crit: "agi",
+  regen: "vit",
+  resist: "per",
 };
 
 export const DEFAULT_PROGRESSION: ProgressionConfig = {
@@ -151,8 +149,10 @@ export const ScenarioFileSchema = z.object({
       startingCurrency: z.record(z.string(), z.number()).default({}),
       suggestedOccupations: z.array(z.string()).default([]),
       backgroundHint: z.string().default(""),
+      /** Replaces a character-creation dropdown's choices (keys from src/shared/characterOptions.ts). */
+      options: z.record(z.string(), z.array(z.string().min(1).max(200)).min(1).max(60)).default({}),
     })
-    .default({ pointPool: 10, baseAttr: 10, maxStartAttr: 18, startLocations: [], startingItems: [], startingSkills: [], startingCurrency: {}, suggestedOccupations: [], backgroundHint: "" }),
+    .default({ pointPool: 10, baseAttr: 10, maxStartAttr: 18, startLocations: [], startingItems: [], startingSkills: [], startingCurrency: {}, suggestedOccupations: [], backgroundHint: "", options: {} }),
   locations: z
     .array(
       z.object({

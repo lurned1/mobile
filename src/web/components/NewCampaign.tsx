@@ -3,6 +3,7 @@ import { api } from "../api";
 import { useStore } from "../store";
 import { Icon } from "./ui";
 import { askConfirm } from "../platform";
+import { PERSONALITY_GROUPS, choicesToCharacter, optionsFor, randomChoices, type CharacterChoices, type OptionGroup, type OptionKey } from "../../shared/characterOptions";
 
 interface ScenarioSummary {
   id: string;
@@ -16,7 +17,7 @@ interface ScenarioDetail {
   title: string;
   premise: string;
   genre: string;
-  character: { pointPool: number; baseAttr: number; maxStartAttr: number; startLocations: string[]; suggestedOccupations: string[]; backgroundHint: string };
+  character: { pointPool: number; baseAttr: number; maxStartAttr: number; startLocations: string[]; suggestedOccupations: string[]; backgroundHint: string; options?: Record<string, string[]> };
   locations: { key: string; name: string }[];
   resolvedAttributes: { key: string; name: string; abbr: string; description: string }[];
 }
@@ -204,7 +205,9 @@ function CreateScenario({ onSaved }: { onSaved: (id: string) => void }) {
 
 function CreateCharacter({ scenarioId }: { scenarioId: string }) {
   const [sc, setSc] = useState<ScenarioDetail | null>(null);
-  const [c, setC] = useState({ name: "", age: "", appearance: "", background: "", personality: "", occupation: "", strengths: "", weaknesses: "", goals: "", notes: "", startLocation: "" });
+  const [name, setName] = useState("");
+  const [startLocation, setStartLocation] = useState("");
+  const [ch, setCh] = useState<CharacterChoices | null>(null);
   const [attrs, setAttrs] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -214,17 +217,20 @@ function CreateCharacter({ scenarioId }: { scenarioId: string }) {
     api.get<ScenarioDetail>(`/scenarios/${scenarioId}`).then((d) => {
       setSc(d);
       setAttrs(Object.fromEntries(d.resolvedAttributes.map((a) => [a.key, d.character.baseAttr])));
-      setC((x) => ({ ...x, startLocation: d.character.startLocations[0] ?? "" }));
+      setStartLocation(d.character.startLocations[0] ?? "");
+      setCh(randomChoices(overridesOf(d)));
     }, (e) => setErr((e as Error).message));
   }, [scenarioId]);
-  if (!sc) return <div className="muted">{err ?? "Loading…"}</div>;
+  if (!sc || !ch) return <div className="muted">{err ?? "Loading…"}</div>;
 
+  const overrides = overridesOf(sc);
+  const opts = (k: OptionKey) => optionsFor(k, overrides);
   const cc = sc.character;
   const spent = Object.values(attrs).reduce((a, v) => a + (v - cc.baseAttr), 0);
   const left = cc.pointPool - spent;
   const minAttr = Math.max(1, cc.baseAttr - 3);
-  const list = (s: string) => s.split(/\n|,/).map((x) => x.trim()).filter(Boolean);
-  const set = (k: keyof typeof c, v: string) => setC({ ...c, [k]: v });
+  const set = (k: keyof CharacterChoices) => (v: string) => setCh({ ...ch, [k]: v });
+  const preview = choicesToCharacter(ch);
 
   const start = async () => {
     setBusy(true);
@@ -232,7 +238,7 @@ function CreateCharacter({ scenarioId }: { scenarioId: string }) {
     try {
       const r = await api.post<{ id: string }>("/campaigns", {
         scenarioId,
-        character: { ...c, strengths: list(c.strengths), weaknesses: list(c.weaknesses), goals: list(c.goals), attrs, startLocation: c.startLocation || undefined },
+        character: { name, ...preview, attrs, startLocation: startLocation || undefined },
       });
       go({ name: "game", campaignId: r.id });
     } catch (e) {
@@ -242,29 +248,29 @@ function CreateCharacter({ scenarioId }: { scenarioId: string }) {
   };
 
   const startOptions = cc.startLocations.map((k) => sc.locations.find((l) => l.key === k)).filter(Boolean) as { key: string; name: string }[];
+  const traitGroups = (other: string) => PERSONALITY_GROUPS.filter((g) => !g.options.includes(other));
   return (
     <>
       <div className="muted text-xs uppercase tracking-wider">{sc.title}</div>
-      <h1 className="text-xl font-semibold mt-1">Create your character</h1>
+      <div className="flex items-end justify-between gap-3 mt-1">
+        <h1 className="text-xl font-semibold">Create your character</h1>
+        <button className="btn btn-sm" onClick={() => setCh(randomChoices(overrides))}>
+          Randomize details
+        </button>
+      </div>
       {cc.backgroundHint && <p className="dim text-sm mt-1 serif">{cc.backgroundHint}</p>}
-      <div className="grid sm:grid-cols-2 gap-3 mt-5">
+
+      <div className="section-title">Identity</div>
+      <div className="grid sm:grid-cols-3 gap-3">
         <F label="Name *">
-          <input className="field" value={c.name} onChange={(e) => set("name", e.target.value)} maxLength={60} />
+          <input className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
         </F>
-        <F label="Age">
-          <input className="field" value={c.age} onChange={(e) => set("age", e.target.value)} />
-        </F>
-        <F label="Occupation">
-          <input className="field" list="occupations" value={c.occupation} onChange={(e) => set("occupation", e.target.value)} />
-          <datalist id="occupations">
-            {cc.suggestedOccupations.map((o) => (
-              <option key={o} value={o} />
-            ))}
-          </datalist>
-        </F>
+        <Pick label="Age" value={ch.age} options={opts("age")} onChange={set("age")} />
+        <Pick label="Occupation" value={ch.occupation} options={opts("occupation")} onChange={set("occupation")} />
+        <Pick label="Background" value={ch.background} options={opts("background")} onChange={set("background")} wide />
         {startOptions.length > 1 && (
           <F label="Starting location">
-            <select className="field" value={c.startLocation} onChange={(e) => set("startLocation", e.target.value)}>
+            <select className="field" value={startLocation} onChange={(e) => setStartLocation(e.target.value)}>
               {startOptions.map((l) => (
                 <option key={l.key} value={l.key}>
                   {l.name}
@@ -273,28 +279,33 @@ function CreateCharacter({ scenarioId }: { scenarioId: string }) {
             </select>
           </F>
         )}
-        <F label="Appearance" wide>
-          <textarea className="field" rows={2} value={c.appearance} onChange={(e) => set("appearance", e.target.value)} />
-        </F>
-        <F label="Background" wide>
-          <textarea className="field" rows={3} value={c.background} onChange={(e) => set("background", e.target.value)} />
-        </F>
-        <F label="Personality" wide>
-          <textarea className="field" rows={2} value={c.personality} onChange={(e) => set("personality", e.target.value)} placeholder="Used to describe you consistently. The narrator still never decides what you feel or say." />
-        </F>
-        <F label="Strengths (comma separated)">
-          <input className="field" value={c.strengths} onChange={(e) => set("strengths", e.target.value)} />
-        </F>
-        <F label="Weaknesses (comma separated)">
-          <input className="field" value={c.weaknesses} onChange={(e) => set("weaknesses", e.target.value)} />
-        </F>
-        <F label="Personal goals (one per line)" wide>
-          <textarea className="field" rows={2} value={c.goals} onChange={(e) => set("goals", e.target.value)} />
-        </F>
-        <F label="Anything else the narrator should know" wide>
-          <textarea className="field" rows={2} value={c.notes} onChange={(e) => set("notes", e.target.value)} />
-        </F>
       </div>
+
+      <div className="section-title">Appearance</div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <Pick label="Build" value={ch.build} options={opts("build")} onChange={set("build")} />
+        <Pick label="Height" value={ch.height} options={opts("height")} onChange={set("height")} />
+        <Pick label="Eyes" value={ch.eyes} options={opts("eyes")} onChange={set("eyes")} />
+        <Pick label="Hair colour" value={ch.hairColor} options={opts("hairColor")} onChange={set("hairColor")} />
+        <Pick label="Hair style" value={ch.hairStyle} options={opts("hairStyle")} onChange={set("hairStyle")} />
+        <Pick label="Distinguishing feature" value={ch.feature} options={opts("feature")} onChange={set("feature")} />
+      </div>
+
+      <div className="section-title">Personality and drive</div>
+      <div className="grid grid-cols-2 gap-3">
+        <PickGrouped label="Main trait" value={ch.trait1} groups={traitGroups(ch.trait2)} onChange={set("trait1")} />
+        <PickGrouped label="Second trait" value={ch.trait2} groups={traitGroups(ch.trait1)} onChange={set("trait2")} />
+        <Pick label="Strength" value={ch.strength1} options={opts("strength").filter((o) => o !== ch.strength2)} onChange={set("strength1")} />
+        <Pick label="Second strength" value={ch.strength2} options={opts("strength").filter((o) => o !== ch.strength1)} onChange={set("strength2")} optional />
+        <Pick label="Weakness" value={ch.weakness1} options={opts("weakness").filter((o) => o !== ch.weakness2)} onChange={set("weakness1")} />
+        <Pick label="Second weakness" value={ch.weakness2} options={opts("weakness").filter((o) => o !== ch.weakness1)} onChange={set("weakness2")} optional />
+        <Pick label="Main goal" value={ch.goal1} options={opts("goal").filter((o) => o !== ch.goal2)} onChange={set("goal1")} />
+        <Pick label="Second goal" value={ch.goal2} options={opts("goal").filter((o) => o !== ch.goal1)} onChange={set("goal2")} optional />
+      </div>
+      <p className="text-xs muted mt-2 serif" style={{ fontSize: 13 }}>
+        {preview.appearance} {cap(preview.personality)}. {preview.background}.
+      </p>
+      <p className="text-xs muted mt-1">Personality is used to describe you consistently. The narrator still never decides what you feel or say.</p>
 
       <div className="section-title flex justify-between">
         <span>Attributes</span>
@@ -306,7 +317,10 @@ function CreateCharacter({ scenarioId }: { scenarioId: string }) {
         {sc.resolvedAttributes.map((a) => (
           <div key={a.key} className="flex items-center gap-2 text-sm" title={a.description}>
             <span className="mono muted w-10">{a.abbr}</span>
-            <span className="flex-1">{a.name}</span>
+            <span className="flex-1">
+              {a.name}
+              <span className="block text-xs muted">{a.description}</span>
+            </span>
             <button className="btn btn-sm" disabled={attrs[a.key] <= minAttr} onClick={() => setAttrs({ ...attrs, [a.key]: attrs[a.key] - 1 })} aria-label={`Lower ${a.name}`}>
               −
             </button>
@@ -321,11 +335,52 @@ function CreateCharacter({ scenarioId }: { scenarioId: string }) {
 
       {err && <div className="mt-4 text-sm" style={{ color: "var(--bad)" }}>{err}</div>}
       <div className="flex justify-end mt-6">
-        <button className="btn btn-primary" disabled={!c.name.trim() || left < 0 || busy} onClick={start}>
+        <button className="btn btn-primary" disabled={!name.trim() || left < 0 || busy} onClick={start}>
           {busy ? "Starting…" : "Begin"}
         </button>
       </div>
     </>
+  );
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function overridesOf(d: ScenarioDetail): Record<string, string[]> {
+  const o = { ...(d.character.options ?? {}) };
+  if (!o.occupation && d.character.suggestedOccupations.length) o.occupation = d.character.suggestedOccupations;
+  return o;
+}
+
+function Pick({ label, value, options, onChange, optional, wide }: { label: string; value: string; options: string[]; onChange: (v: string) => void; optional?: boolean; wide?: boolean }) {
+  return (
+    <F label={label} wide={wide}>
+      <select className="field" value={value} onChange={(e) => onChange(e.target.value)}>
+        {optional && <option value="">None</option>}
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+    </F>
+  );
+}
+
+function PickGrouped({ label, value, groups, onChange }: { label: string; value: string; groups: OptionGroup[]; onChange: (v: string) => void }) {
+  return (
+    <F label={label}>
+      <select className="field" value={value} onChange={(e) => onChange(e.target.value)}>
+        {groups.map((g) => (
+          <optgroup key={g.label} label={g.label}>
+            {g.options.map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </F>
   );
 }
 

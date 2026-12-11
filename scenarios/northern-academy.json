@@ -74,6 +74,7 @@
     "startingSkills": ["aether_pulse", "steady_breathing"],
     "startingCurrency": { "marks": 35 },
     "suggestedOccupations": ["second-year student (combat track)", "second-year student (scholar track)", "scholarship student working in the kitchens"],
+    "options": { "age": ["16", "17", "18", "19", "20"] },
     "backgroundHint": "Why did you come north? Who is waiting for you back home, if anyone? What do you want out of the academy?"
   },
   "locations": [
@@ -196,9 +197,9 @@
   "skills": [
     { "key": "aether_pulse", "name": "Aether Pulse", "description": "Push a short burst of aether through your hands: a shove, a spark, or a jolt to a lock.", "type": "active", "cost": { "mp": 8 }, "cooldownMinutes": 1, "scalingAttr": "int", "checkBonusPerLevel": 1.5, "evolvesTo": { "skill": "aether_lance", "atLevel": 5 } },
     { "key": "aether_lance", "name": "Aether Lance", "description": "A focused spear of cold aether. Strong enough to break stone at close range.", "type": "active", "cost": { "mp": 20 }, "cooldownMinutes": 5, "scalingAttr": "int", "checkBonusPerLevel": 2.5 },
-    { "key": "steady_breathing", "name": "Steady Breathing", "description": "Passive. Controlled breathing that helps you keep your head under pressure.", "type": "passive", "scalingAttr": "wil", "checkBonusPerLevel": 1 },
+    { "key": "steady_breathing", "name": "Steady Breathing", "description": "Passive. Controlled breathing that helps you keep your head under pressure.", "type": "passive", "scalingAttr": "per", "checkBonusPerLevel": 1 },
     { "key": "keen_eye", "name": "Keen Eye", "description": "Passive. You notice what others overlook.", "type": "passive", "scalingAttr": "per", "checkBonusPerLevel": 1.5, "prerequisites": { "attrs": { "per": 14 } }, "tags": ["auto_unlock"] },
-    { "key": "still_mind", "name": "Still Mind", "description": "Hidden. Your aether settles completely while you breathe steadily, making you nearly invisible to aether-sense.", "type": "hidden", "scalingAttr": "wil", "checkBonusPerLevel": 2, "combo": { "skills": ["aether_pulse", "steady_breathing"], "minLevel": 3 } }
+    { "key": "still_mind", "name": "Still Mind", "description": "Hidden. Your aether settles completely while you breathe steadily, making you nearly invisible to aether-sense.", "type": "hidden", "scalingAttr": "per", "checkBonusPerLevel": 2, "combo": { "skills": ["aether_pulse", "steady_breathing"], "minLevel": 3 } }
   ],
   "facts": [
     { "text": "Tomas Varn is alive, trapped beyond a collapsed passage in the Undervault's second gallery.", "truth": "true", "category": "secret", "knownBy": [{ "entity": "maren", "how": "inferred" }], "leakKeywords": ["alive", "trapped", "collapsed", "second gallery"], "subjects": ["tomas"] },

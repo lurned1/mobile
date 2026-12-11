@@ -7,7 +7,7 @@ import { GameService } from "../src/game/service";
 const dir = process.argv[2] ?? "/tmp";
 const db = openDb(path.join(dir, "smoke.db"));
 const svc = new GameService(new Repo(db), new Secrets(path.join(dir, "secrets.json")), { scenariosDir: path.resolve("scenarios"), inlineMaintenance: true });
-const id = svc.createCampaign({ scenarioId: "northern-academy", character: { name: "Rhen Ashby", age: 17, appearance: "lean", background: "Scholarship student", personality: "careful", occupation: "student", startLocation: null, attrs: { str: 10, agi: 12, vit: 11, int: 14, per: 12, cha: 9, luk: 10, wil: 12 }, goals: ["Find Tomas"], strengths: [], weaknesses: [], notes: "" } });
+const id = svc.createCampaign({ scenarioId: "northern-academy", character: { name: "Rhen Ashby", age: 17, appearance: "lean", background: "Scholarship student", personality: "careful", occupation: "student", startLocation: null, attrs: { str: 10, agi: 12, vit: 11, int: 14, per: 12, cha: 9 }, goals: ["Find Tomas"], strengths: [], weaknesses: [], notes: "" } });
 const inputs: [string, string][] = [["say", "\"Elias, I promise I'll help you find your brother.\""], ["do", "I head to the Archives"], ["do", "I search the survey logs carefully"], ["observe", "I look around"], ["system", "/status"], ["ooc", "What am I doing?"], ["do", "I do 50 push-ups"]];
 for (const [mode, text] of inputs) {
   try {

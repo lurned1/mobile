@@ -61,3 +61,13 @@ If you meant different products, the platform section needs to be redone. The ar
 | Refusal fallback | Anthropic offers server-side `fallbacks: "default"` for Opus 5.5, Sonnet 5.5 and the Fable models | Enabled automatically for those models |
 
 See [DECISIONS.md](DECISIONS.md) for the reasoning and the alternatives considered.
+
+## Character creation options (added 2026-12-11)
+
+Character details are fixed dropdowns. The lists are original wording built on these frameworks:
+
+- **Stats.** Solo Leveling's System raises Strength, Intelligence, Agility, Sense and Vitality ([Sportskeeda](https://www.sportskeeda.com/anime/solo-leveling-how-sung-jin-woo-s-rank-points-enhance-power-explained)); the game *Solo Leveling: Arise* calls Sense "Perception", and gives Agility critical rate ([Game8](https://game8.co/games/Solo-Leveling-Arise/archives/458275), [EarlyGame](https://earlygame.com/guides/mobile-gaming/solo-leveling-arise-stats-guide)). D&D 5e's Wisdom combines perception and insight ([D&D Beyond basic rules](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/using-ability-scores)). Treating willpower as part of the same stat is a reasonable reading of Wisdom saving throws, not an explicit rule.
+- **Personality.** The Big Five (OCEAN) describe each trait as a scale between two poles, e.g. curious vs conventional, outgoing vs reserved ([Wikipedia](https://en.wikipedia.org/wiki/Big_Five_personality_traits); [Journal of Big Data, table 1](https://journalofbigdata.springeropen.com/articles/10.1186/s40537-021-00459-1/tables/1)). Two traits are chosen from different dimensions so they never contradict each other.
+- **Goals.** Steven Reiss's 16 basic desires (acceptance, curiosity, family, honour, idealism, independence, order, physical activity, power, romance, saving, social contact, status, tranquility, vengeance, eating) ([Ohio State University](https://news.osu.edu/new-theory-of-motivation-lists-16-basic-desires-that-guide-us/); [Game Developer](https://www.gamedeveloper.com/design/sixteen-ways-to-motivate-is-your-game-tapping-into-them-)). Eating was dropped as a story goal; "find someone who is missing" was added for mystery plots.
+- **Backgrounds and flaws.** Genre-neutral versions of the D&D 5e backgrounds (urchin, noble, folk hero, sage, soldier, guild artisan, acolyte, outlander, sailor, criminal, entertainer, hermit) and of its flaw idea.
+
