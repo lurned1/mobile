@@ -115,6 +115,9 @@ function interpret({ state: s, mode, text }: InterpretInput): Interpretation {
   if (has(t, /\b(push-?ups|laps|meditat|train)\b/)) time = 30;
   const wait = t.match(/\bwait (?:for )?(\d+)\s*(minutes?|hours?)\b/);
   if (wait) time = Number(wait[1]) * (wait[2].startsWith("hour") ? 60 : 1);
+  const restDays = t.match(/\b(?:rest|recover|lie low|stay)\b.*?\b(\d+)\s*days?\b/);
+  if (restDays) time = Number(restDays[1]) * 1440;
+  const isRest = rest || !!restDays;
   return {
     intent_summary: text.slice(0, 120) || "Let the scene continue",
     resolved_mode: resolved,
@@ -127,7 +130,7 @@ function interpret({ state: s, mode, text }: InterpretInput): Interpretation {
     time_minutes: time,
     addressed_npcs: npcs.map((id) => s.npcs[id].name),
     memory_queries: [text.slice(0, 60)],
-    is_rest: rest,
+    is_rest: isRest,
   };
 }
 

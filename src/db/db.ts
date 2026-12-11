@@ -215,6 +215,16 @@ CREATE INDEX usage_campaign ON usage(campaign_id);
 CREATE TABLE app_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `,
   },
+  {
+    // Retrieval at 100k+ memories: avoid full scans for location, status and recency lists.
+    version: 2,
+    sql: `
+CREATE INDEX memories_location ON memories(campaign_id, location_id, importance, minute);
+CREATE INDEX memories_status ON memories(campaign_id, status, importance, minute);
+CREATE INDEX memories_recent ON memories(campaign_id, minute);
+ANALYZE;
+`,
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
