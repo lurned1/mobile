@@ -83,7 +83,7 @@ export interface ContextReport {
 }
 
 export interface AiSettings {
-  provider: "demo" | "anthropic" | "openai" | "openrouter" | "gemini" | "local";
+  provider: "demo" | "claude" | "anthropic" | "openai" | "openrouter" | "gemini" | "local";
   mainModel: string;
   utilityModel: string;
   effort: "low" | "medium" | "high";

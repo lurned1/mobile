@@ -80,6 +80,17 @@ Every call goes through Zod validation and a bounded retry. JSON is extracted ev
 - The server binds to `127.0.0.1` by default. Binding to `0.0.0.0` for phone play prints a warning: there is no authentication, so use it only on a trusted network.
 - AI output is rendered as text, never HTML.
 
+## claude.ai artifact build
+
+`vite.artifact.config.ts` builds the same engine, service, Hono app and UI into one page. Differences from the local build:
+
+- `src/artifact/wasmDb.ts` implements `SqlDb` on SQLite WASM (FTS5 included).
+- The Hono app is called in-page (`app.fetch`) instead of over HTTP.
+- `src/artifact/sampleProvider.ts` sends one prompt per call to the artifact's `sample` capability and validates the JSON reply with the usual schemas.
+- `src/artifact/cloudStore.ts` saves the database image as content-addressed chunks plus a manifest, with a generation check against concurrent tabs.
+
+See [D-014](DECISIONS.md#d-014).
+
 ## Directory map
 
 | Path | Purpose |
@@ -91,5 +102,6 @@ Every call goes through Zod validation and a bounded retry. JSON is extracted ev
 | `src/game` | `service.ts` (the pipeline, branching, maintenance, import/export), `view.ts` (player and GM projections) |
 | `src/server` | Hono routes and the entry point (static hosting, backups) |
 | `src/web` | React UI |
+| `src/artifact` | claude.ai build: SQLite WASM driver, `sample` provider, chunked cloud save, boot page |
 | `scenarios` | Built-in scenarios (JSON) |
 | `tests` | Vitest suites; `scripts` holds the benchmark, progression table and smoke test |

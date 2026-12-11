@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type AiSettings } from "../api";
 import { useStore } from "../store";
+import { exportCampaign } from "../platform";
 import type { ProjectedState } from "../api";
 
 type S = ProjectedState;
@@ -10,6 +11,26 @@ export interface GlobalSettings {
   ai: AiSettings;
   providers: Record<AiSettings["provider"], { main: string; utility: string; embedding: string; label: string }>;
   keys: Record<string, boolean>;
+  mode?: "local" | "artifact";
+}
+
+export const TIER_LABELS: Record<string, string> = { quick: "Fast", default: "Balanced", complex: "Best" };
+
+/** Model choice inside the claude.ai artifact: tiers instead of model ids. */
+export function TierRows({ ai, onChange }: { ai: Pick<AiSettings, "mainModel" | "utilityModel">; onChange: (patch: Partial<AiSettings>) => void }) {
+  const main = ai.mainModel || "default";
+  const util = ai.utilityModel || "quick";
+  return (
+    <>
+      <Row label="Narrator">
+        <Seg value={TIER_LABELS[main] ?? "Balanced"} options={["Fast", "Balanced", "Best"]} onChange={(v) => onChange({ mainModel: Object.keys(TIER_LABELS).find((k) => TIER_LABELS[k] === v) })} />
+        <div className="text-xs muted mt-1">Best writes the richest scenes but is slower and uses more of your plan's limits.</div>
+      </Row>
+      <Row label="Background work (reading your intent, summaries)">
+        <Seg value={TIER_LABELS[util] ?? "Fast"} options={["Fast", "Balanced"]} onChange={(v) => onChange({ utilityModel: Object.keys(TIER_LABELS).find((k) => TIER_LABELS[k] === v) })} />
+      </Row>
+    </>
+  );
 }
 
 export function SettingsPanel({ s }: { s: S }) {
@@ -23,6 +44,7 @@ export function SettingsPanel({ s }: { s: S }) {
   useEffect(() => {
     api.get<GlobalSettings>("/settings").then(setGlobal, () => undefined);
   }, []);
+  const artifact = global?.mode === "artifact";
   const dirty = JSON.stringify(n) !== JSON.stringify(s.settings) || JSON.stringify(ai) !== JSON.stringify(view.ai);
 
   const save = async () => {
@@ -99,27 +121,35 @@ export function SettingsPanel({ s }: { s: S }) {
             {Object.entries(global.providers).map(([k, p]) => (
               <option key={k} value={k}>
                 {p.label}
-                {k !== "demo" && !keyReady(global, k) ? " — no key set" : ""}
+                {k !== "demo" && k !== "claude" && !keyReady(global, k) ? " — no key set" : ""}
               </option>
             ))}
           </select>
         </Row>
       )}
-      <Row label="Narrator model">
-        <input className="field mono" value={ai.mainModel} placeholder={global?.providers[ai.provider]?.main} onChange={(e) => setAi({ ...ai, mainModel: e.target.value.trim() })} />
-      </Row>
-      <Row label="Utility model (interpretation, summaries)">
-        <input className="field mono" value={ai.utilityModel} placeholder={global?.providers[ai.provider]?.utility} onChange={(e) => setAi({ ...ai, utilityModel: e.target.value.trim() })} />
-      </Row>
-      <Row label="Effort">
-        <Seg value={ai.effort} options={["low", "medium", "high"]} onChange={(v) => setAi({ ...ai, effort: v as AiSettings["effort"] })} />
-      </Row>
+      {artifact ? (
+        ai.provider === "claude" && <TierRows ai={ai} onChange={(p) => setAi({ ...ai, ...p })} />
+      ) : (
+        <>
+          <Row label="Narrator model">
+            <input className="field mono" value={ai.mainModel} placeholder={global?.providers[ai.provider]?.main} onChange={(e) => setAi({ ...ai, mainModel: e.target.value.trim() })} />
+          </Row>
+          <Row label="Utility model (interpretation, summaries)">
+            <input className="field mono" value={ai.utilityModel} placeholder={global?.providers[ai.provider]?.utility} onChange={(e) => setAi({ ...ai, utilityModel: e.target.value.trim() })} />
+          </Row>
+          <Row label="Effort">
+            <Seg value={ai.effort} options={["low", "medium", "high"]} onChange={(v) => setAi({ ...ai, effort: v as AiSettings["effort"] })} />
+          </Row>
+        </>
+      )}
       <Row label={`Context budget (${ai.contextBudget.toLocaleString()} tokens)`}>
         <input type="range" min={6000} max={120000} step={2000} value={ai.contextBudget} onChange={(e) => setAi({ ...ai, contextBudget: Number(e.target.value) })} className="w-full" />
       </Row>
-      <Row label="Semantic search (embeddings)">
-        <Seg value={ai.embeddings} options={["off", "provider"]} onChange={(v) => setAi({ ...ai, embeddings: v as AiSettings["embeddings"] })} />
-      </Row>
+      {!artifact && (
+        <Row label="Semantic search (embeddings)">
+          <Seg value={ai.embeddings} options={["off", "provider"]} onChange={(v) => setAi({ ...ai, embeddings: v as AiSettings["embeddings"] })} />
+        </Row>
+      )}
       <Row label="Extra consistency review (costs more)">
         <Seg value={ai.critic ? "on" : "off"} options={["off", "on"]} onChange={(v) => setAi({ ...ai, critic: v === "on" })} />
       </Row>
@@ -129,7 +159,7 @@ export function SettingsPanel({ s }: { s: S }) {
         </button>
       </div>
 
-      {global && <KeysSection global={global} onChange={setGlobal} />}
+      {global && !artifact && <KeysSection global={global} onChange={setGlobal} />}
 
       <div className="section-title">Campaign</div>
       <div className="flex gap-1.5">
@@ -147,9 +177,9 @@ export function SettingsPanel({ s }: { s: S }) {
         </button>
       </div>
       <div className="flex gap-1.5 mt-2 flex-wrap">
-        <a className="btn" href={`/api/campaigns/${view.campaignId}/export`} download>
+        <button className="btn" onClick={() => exportCampaign(view.campaignId, s.player.name)}>
           Export save file
-        </a>
+        </button>
         <button
           className="btn"
           onClick={async () => {
@@ -163,11 +193,15 @@ export function SettingsPanel({ s }: { s: S }) {
         <button
           className="btn"
           onClick={async () => {
-            const r = await api.post<{ file: string }>(`/backup`, {});
-            flash(`Backup written: ${r.file}`);
+            try {
+              const r = await api.post<{ file: string }>(`/backup`, {});
+              flash(artifact ? r.file : `Backup written: ${r.file}`);
+            } catch (e) {
+              setError((e as Error).message);
+            }
           }}
         >
-          Back up all data
+          {artifact ? "Download full backup" : "Back up all data"}
         </button>
       </div>
     </div>

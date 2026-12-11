@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **claude.ai artifact version:** plays with Claude on the owner's claude.ai plan, no API key. SQLite WASM in the page, chunked cloud saves with conflict detection, a sync badge, in-page confirmations, exports through downloads. `npm run build:artifact`.
+- Shared `SqlDb` interface; the test suite also runs on the WASM driver (`npm run test:wasm`).
+- Node-only APIs (`zlib`, `Buffer`, `crypto`) replaced with portable helpers.
 - Claude becomes the default narrator automatically once an Anthropic key is configured.
 - Documented the owner's decisions: Claude only, web UI only, personal use.
 

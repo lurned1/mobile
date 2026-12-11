@@ -3,11 +3,9 @@
  * here — the client can set or clear them and learn whether one is configured,
  * never read them back.
  */
-import crypto from "node:crypto";
-import path from "node:path";
 import { Hono, type Context } from "hono";
 import { ZodError } from "zod";
-import { backupDb, type Db } from "../db/db";
+import { randomHex } from "../shared/bytes";
 import { PROVIDER_DEFAULTS, resolveAi, type SecretName } from "../ai/registry";
 import { AiRefusalError, AiUnavailableError, AiFormatError } from "../ai/providers/types";
 import { DEFAULT_ATTRIBUTES } from "../engine/scenario";
@@ -17,7 +15,15 @@ import type { AiSettings } from "../shared/api";
 
 const SECRET_NAMES: SecretName[] = ["anthropic", "openai", "openrouter", "gemini", "local_base_url"];
 
-export function createApp(svc: GameService, db: Db, dataDir: string) {
+export interface AppOptions {
+  /** "local": Node server with API keys. "artifact": runs inside a claude.ai artifact. */
+  mode?: "local" | "artifact";
+  /** Writes a full backup and returns a description of where it went. */
+  backup?: () => string | Promise<string>;
+}
+
+export function createApp(svc: GameService, opts: AppOptions = {}) {
+  const mode = opts.mode ?? "local";
   const app = new Hono();
 
   app.onError((err, c) => {
@@ -55,8 +61,9 @@ export function createApp(svc: GameService, db: Db, dataDir: string) {
   app.get("/api/settings", (c) =>
     c.json({
       ai: resolveAi(svc.aiDefaults()),
-      providers: PROVIDER_DEFAULTS,
-      keys: svc.secrets.status(),
+      mode,
+      providers: Object.fromEntries(Object.entries(PROVIDER_DEFAULTS).filter(([k]) => (mode === "artifact" ? k === "claude" || k === "demo" : k !== "claude"))),
+      keys: mode === "artifact" ? {} : svc.secrets.status(),
       ui: svc.repo.getSetting("ui", {}),
     }),
   );
@@ -105,7 +112,7 @@ export function createApp(svc: GameService, db: Db, dataDir: string) {
   app.post("/api/campaigns/:id/duplicate", async (c) => {
     const b = await body<{ title?: string }>(c).catch(() => ({}) as { title?: string });
     const src = exists(c);
-    const newId = `c_${crypto.randomBytes(6).toString("hex")}`;
+    const newId = `c_${randomHex(6)}`;
     const title = b.title?.trim() || `${svc.repo.listCampaigns().find((x) => x.id === src)?.title ?? "Campaign"} (copy)`;
     svc.repo.duplicateCampaign(src, newId, title);
     return c.json({ id: newId });
@@ -206,7 +213,10 @@ export function createApp(svc: GameService, db: Db, dataDir: string) {
   });
 
   // --------------------------------------------------------------- backups
-  app.post("/api/backup", (c) => c.json({ file: path.relative(process.cwd(), backupDb(db, path.join(dataDir, "backups"))) }));
+  app.post("/api/backup", async (c) => {
+    if (!opts.backup) throw new GameError("Backups are not available here.");
+    return c.json({ file: await opts.backup() });
+  });
 
   return app;
 }

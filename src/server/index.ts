@@ -20,7 +20,7 @@ fs.mkdirSync(dataDir, { recursive: true });
 const dbFile = path.resolve(process.env.EVERWAKE_DB ?? path.join(dataDir, "everwake.db"));
 const db = openDb(dbFile);
 const svc = new GameService(new Repo(db), new Secrets(path.join(dataDir, "secrets.json")), { scenariosDir: path.resolve("scenarios") });
-const app = createApp(svc, db, dataDir);
+const app = createApp(svc, { mode: "local", backup: () => path.relative(process.cwd(), backupDb(db, path.join(dataDir, "backups"))) });
 
 const webDir = path.resolve("dist/web");
 if (fs.existsSync(webDir)) {

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useStore } from "../store";
 import { Icon } from "./ui";
+import { askConfirm } from "../platform";
 
 interface ScenarioSummary {
   id: string;
@@ -81,7 +82,7 @@ function PickScenario({ onPick, onCreate }: { onPick: (id: string) => void; onCr
                 className="icon-btn"
                 aria-label={`Delete scenario ${s.title}`}
                 onClick={async () => {
-                  if (confirm(`Delete the custom scenario "${s.title}"? Existing adventures keep their copy.`)) {
+                  if (await askConfirm(`Delete the custom scenario "${s.title}"? Existing adventures keep their copy.`)) {
                     await api.del(`/scenarios/${s.id}`);
                     void refresh();
                   }

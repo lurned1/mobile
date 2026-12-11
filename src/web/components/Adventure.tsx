@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api, type InputMode, type TurnView } from "../api";
 import { useStore } from "../store";
 import { Icon, Modal, Narration, SystemBox } from "./ui";
+import { askConfirm } from "../platform";
 
 const MODES: { id: InputMode; label: string; hint: string }[] = [
   { id: "auto", label: "Auto", hint: "Type naturally; the game works out what you mean" },
@@ -82,7 +83,7 @@ export function Adventure() {
               onContext={() => setCtxTurn(t.id)}
               onSibling={(d) => action(`/turns/${t.id}/sibling`, { direction: d })}
               onRegenerate={() => action("/regenerate", { turnId: t.id })}
-              onRewind={() => confirm("Rewind to just before this turn? Later turns stay saved as another branch (use the ‹ › arrows to return).") && action(`/turns/${t.id}/rewind`)}
+              onRewind={async () => (await askConfirm("Rewind to just before this turn? Later turns stay saved as another branch (use the ‹ › arrows to return).")) && action(`/turns/${t.id}/rewind`)}
             />
           ))}
           {pending && (

@@ -10,8 +10,8 @@
  *   maintenance (summaries, embeddings).
  * Nothing is written unless the whole turn succeeds.
  */
-import crypto from "node:crypto";
 import fs from "node:fs";
+import { fromBase64, randomHex, toBase64 } from "../shared/bytes";
 import path from "node:path";
 import { dayOf, formatStamp } from "../engine/clock";
 import type { GameEvent } from "../engine/events";
@@ -102,11 +102,15 @@ const CHAPTER_SCENES = 6;
 const ARC_CHAPTERS = 5;
 
 export interface ServiceOptions {
-  scenariosDir: string;
+  scenariosDir?: string;
   /** Inject a provider (tests). */
   providerOverride?: (ai: AiSettings) => LLMProvider;
   /** Run maintenance inline instead of in the background (tests). */
   inlineMaintenance?: boolean;
+  /** Built-in scenarios given directly instead of read from scenariosDir (browser build). */
+  builtinScenarios?: unknown[];
+  /** Provider used until one is chosen in Settings. */
+  defaultProvider?: AiSettings["provider"];
 }
 
 export class GameService {
@@ -128,6 +132,7 @@ export class GameService {
    */
   aiDefaults(): Partial<AiSettings> {
     const stored = this.repo.getSetting<Partial<AiSettings>>("ai_defaults", {});
+    if (!stored.provider && this.opts.defaultProvider) return { ...stored, provider: this.opts.defaultProvider };
     if (!stored.provider && this.secrets.get("anthropic")) return { ...stored, provider: "anthropic" };
     return stored;
   }
@@ -171,8 +176,9 @@ export class GameService {
   // ------------------------------------------------------------ scenarios
 
   listScenarios(): { id: string; title: string; genre: string; premise: string; file: string }[] {
-    const dirs = [this.opts.scenariosDir, path.join(path.dirname(this.opts.scenariosDir), "data", "scenarios")];
     const out: { id: string; title: string; genre: string; premise: string; file: string }[] = [];
+    for (const raw of (this.opts.builtinScenarios ?? []) as ScenarioFile[]) out.push({ id: raw.id, title: raw.title, genre: raw.genre ?? "", premise: raw.premise ?? "", file: `builtin:${raw.id}` });
+    const dirs = this.opts.scenariosDir ? [this.opts.scenariosDir, path.join(path.dirname(this.opts.scenariosDir), "data", "scenarios")] : [];
     for (const dir of dirs) {
       if (!fs.existsSync(dir)) continue;
       for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) {
@@ -193,6 +199,7 @@ export class GameService {
     if (custom) return ScenarioFileSchema.parse(custom);
     const entry = this.listScenarios().find((s) => s.id === id);
     if (!entry?.file) throw new GameError(`Scenario ${id} not found`, 404);
+    if (entry.file.startsWith("builtin:")) return ScenarioFileSchema.parse((this.opts.builtinScenarios as ScenarioFile[]).find((x) => x.id === id));
     return ScenarioFileSchema.parse(JSON.parse(fs.readFileSync(entry.file, "utf8")));
   }
 
@@ -202,7 +209,7 @@ export class GameService {
    */
   async generateScenario(input: { description: string; fields?: Record<string, string> }): Promise<{ draft: unknown; issues: string[] }> {
     const ai = resolveAi(this.aiDefaults());
-    const example = fs.readFileSync(path.join(this.opts.scenariosDir, "northern-academy.json"), "utf8");
+    const example = JSON.stringify(this.getScenario("northern-academy"), null, 1);
     const fields = Object.entries(input.fields ?? {}).filter(([, v]) => v?.trim()).map(([k, v]) => `${k}: ${v}`).join("\n");
     const prompt = `${SCENARIO_GEN_PROMPT}\n\n## Format example (a different scenario; copy the structure, not the content)\n${example}\n\n## The user's description\n${input.description}\n${fields ? `\n## Guided answers\n${fields}` : ""}\n\nReturn only the JSON object.`;
     const r = await this.call(null, ai, { task: "scenario", tier: "main", system: ["You design original settings for a text role-playing game."], prompt, schema: z.record(z.string(), z.unknown()), jsonSchema: { type: "object" }, maxTokens: 16000, demo: { description: input.description, fields: input.fields ?? {} } }, { usage: [] });
@@ -239,7 +246,7 @@ export class GameService {
 
   createCampaign(input: { scenarioId?: string; scenario?: unknown; character: unknown; title?: string; ai?: Partial<AiSettings> }): string {
     const sc = input.scenario ? ScenarioFileSchema.parse(input.scenario) : this.getScenario(input.scenarioId ?? "");
-    const id = `c_${crypto.randomBytes(6).toString("hex")}`;
+    const id = `c_${randomHex(6)}`;
     let built;
     try {
       built = buildInitialState(sc, input.character, id);
@@ -312,7 +319,7 @@ export class GameService {
     const ai = this.aiFor(campaignId);
     const ref = { usage: [] as unknown[] };
     const system = [NARRATOR_RULES, worldBible(base)];
-    const seed = base.settings.rerollOnRegenerate ? `${campaignId}:${head.turnId}:${crypto.randomBytes(4).toString("hex")}` : `${campaignId}:${head.turnId}:${modeIn}:${normalize(text)}`;
+    const seed = base.settings.rerollOnRegenerate ? `${campaignId}:${head.turnId}:${randomHex(4)}` : `${campaignId}:${head.turnId}:${modeIn}:${normalize(text)}`;
     const rng = new Rng(seed);
 
     // 1. Interpret.
@@ -910,7 +917,7 @@ export class GameService {
       campaign,
       turns,
       events: db.all(`SELECT turn_id, seq, type, payload FROM events WHERE ${inList("turn_id")} ORDER BY id`),
-      snapshots: db.all<{ turn_id: number; state: Uint8Array }>(`SELECT turn_id, state FROM snapshots WHERE ${inList("turn_id")}`).map((s) => ({ turn_id: s.turn_id, state: Buffer.from(s.state).toString("base64") })),
+      snapshots: db.all<{ turn_id: number; state: Uint8Array }>(`SELECT turn_id, state FROM snapshots WHERE ${inList("turn_id")}`).map((s) => ({ turn_id: s.turn_id, state: toBase64(s.state) })),
       memories: db.all("SELECT * FROM memories WHERE campaign_id = ? ORDER BY rowid", campaignId),
       summaries: db.all("SELECT * FROM summaries WHERE campaign_id = ? ORDER BY id", campaignId),
     };
@@ -920,7 +927,7 @@ export class GameService {
     if (data?.format !== "everwake-campaign") throw new GameError("Not an Everwake campaign export.");
     if (typeof data.version !== "number" || data.version > 1) throw new GameError(`This export uses format version ${data.version}, which this version of Everwake cannot read. Update Everwake and try again.`);
     const db = this.repo.db;
-    const newId = `c_${crypto.randomBytes(6).toString("hex")}`;
+    const newId = `c_${randomHex(6)}`;
     db.tx(() => {
       const c = data.campaign as Record<string, unknown>;
       db.run("INSERT INTO campaigns(id, title, scenario_id, character_name, created_at, updated_at, ai_settings) VALUES(?,?,?,?,?,?,?)", newId, `${c.title} (imported)`, c.scenario_id as string, c.character_name as string, c.created_at as string, new Date().toISOString(), (c.ai_settings as string) ?? "{}");
@@ -953,7 +960,7 @@ export class GameService {
         map.set(t.id as number, Number(r.lastInsertRowid));
       }
       for (const e of data.events as Record<string, unknown>[]) db.run("INSERT INTO events(turn_id, seq, type, payload) VALUES(?,?,?,?)", map.get(e.turn_id as number)!, e.seq as number, e.type as string, e.payload as string);
-      for (const s of data.snapshots) db.run("INSERT INTO snapshots(turn_id, state) VALUES(?,?)", map.get(s.turn_id)!, Buffer.from(s.state, "base64"));
+      for (const s of data.snapshots) db.run("INSERT INTO snapshots(turn_id, state) VALUES(?,?)", map.get(s.turn_id)!, fromBase64(s.state));
       for (const m of data.memories as Record<string, unknown>[]) {
         db.run(
           `INSERT INTO memories(key, campaign_id, turn_id, kind, minute, day, location_id, participants, text, importance, status, tags, visibility, pinned, deleted, source, source_turn) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,

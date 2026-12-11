@@ -11,7 +11,9 @@ Everwake is a working, installable local game with a full gameplay loop:
 - a progression, quest, relationship and world simulation;
 - a responsive web UI.
 
-All 34 automated tests pass; typecheck and the production build pass.
+It also runs as a private claude.ai artifact on the owner's plan, with no API key (see README).
+
+All 40 automated tests pass on both database drivers (`node:sqlite` and SQLite WASM); typecheck and both builds pass.
 
 ## Phase checklist
 
@@ -57,7 +59,7 @@ All 34 automated tests pass; typecheck and the production build pass.
 
 ## Open items
 
-- **Real-provider playtest with Claude** once a key is added. Narration quality, latency and cost per turn are still unmeasured.
+- **Real playtest with Claude** in the artifact. Narration quality, latency and plan usage per turn are still unmeasured: only a stand-in for Claude was available while building.
 - **Semantic recall:** Anthropic has no embeddings endpoint, so paraphrase recall needs local embeddings (see the roadmap).
 - The GitHub repository is currently public. For personal use you may want to make it private (GitHub → Settings → Danger Zone → Change visibility). Saves and keys are never committed either way.
 
@@ -69,4 +71,5 @@ All 34 automated tests pass; typecheck and the production build pass.
 - The server has no authentication, by design (personal use). Bind it to `0.0.0.0` only on your home network.
 - Validator heuristics are English-only and can produce false positives. They are shown as warnings, and soft issues never block a turn.
 - "Save slots" are implemented as branches, campaign duplicates and exports, rather than a separate slot list.
+- Artifact version: no prompt caching, only three model tiers, and usage counts against claude.ai plan limits (each turn makes 2–3 Claude calls). Playing in two tabs at once is refused.
 - The demo narrator is a deterministic stand-in for testing. It is not representative of real story quality.

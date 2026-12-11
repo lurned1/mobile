@@ -14,7 +14,7 @@ The tests use the **demo narrator** and an **in-memory database**, so they are d
 
 Everything in **Measured** was run in this repository's development container (Linux, Node 22). Everything in **Not yet measured** is a prediction or an open gap, labelled as such.
 
-### Measured: automated tests (34/34 passing)
+### Measured: automated tests (40/40 passing, on both `node:sqlite` and SQLite WASM via `npm run test:wasm`)
 
 | Requirement from the brief | Test |
 |---|---|
@@ -62,6 +62,15 @@ Everything in **Measured** was run in this repository's development container (L
 - **Recall with real extraction.** The demo narrator extracts few memories (63 in 1,000 turns). A real model will extract more, which helps recall but adds candidates.
 - **Paraphrase recall with embeddings.** The misses ("afraid" vs "terrified", "damage" vs "spilled oil", "wardens arguing" at 10k+) should be fixed by embeddings. This has not been tested because embeddings need a provider key.
 - **Months-long real use**, migrations across real version upgrades, and very large exports (>100 MB).
+
+### Measured: claude.ai artifact
+
+- `tests/cloudStore.test.ts`: chunked save and load round-trip, unchanged chunks not re-uploaded, conflict detection, corrupt-chunk detection.
+- `tests/artifact.test.ts`: a full turn through the `claude` provider on the WASM database with a stand-in `sample`; Claude errors (refusal, bad JSON, not allowed) leave the campaign unchanged.
+- Browser run of the built page with a stand-in for Claude: create a character, play two turns, reload and find them restored, export, cancel a delete. No console errors; mobile layout checked.
+- The page also started cleanly in a local copy of the artifact viewer.
+
+**Not yet measured:** play with real Claude in the artifact (quality, latency, plan usage).
 
 ## Adding a test
 

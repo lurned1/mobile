@@ -121,6 +121,19 @@ The System windows, names, scenario and art direction are original. "Solo Leveli
 - The web UI is the target, with phones connecting over the home network (`EVERWAKE_HOST=0.0.0.0`).
 - No PWA, native app, hosting, accounts or authentication.
 
+<a id="d-014"></a>
+## D-014: claude.ai artifact build (no API key)
+
+**Context:** the owner wants to play through their claude.ai subscription, as with an earlier artifact, without an API key.
+
+**Decision:** the same code also builds into a claude.ai artifact (https://claude.ai/artifact/Md12vYBfJ1WpKDAVSTam33).
+- **Database:** the official SQLite WASM build (`@sqlite.org/sqlite-wasm`) replaces `node:sqlite` behind a shared `SqlDb` interface. It keeps FTS5, so retrieval is unchanged. sql.js was rejected because it lacks FTS5.
+- **Server:** the Hono app runs inside the page; the UI's fetches go to `app.fetch` directly.
+- **AI:** a `claude` provider calls the artifact's `sample` capability (Fast/Balanced/Best tiers) and parses JSON from the reply with the same Zod schemas and validator.
+- **Saving:** the whole SQLite image is split into 150 KB content-addressed chunks in the artifact's per-user storage, with a manifest written last and a generation check so two tabs cannot overwrite each other. Only changed chunks are uploaded, about 1.5 s after a change.
+
+**Trade-offs:** model choice is limited to the three tiers; no prompt caching; usage counts against the plan's limits; a very large campaign (tens of MB) makes the first load slower. The local Node version is unchanged and still the reference.
+
 <a id="d-013"></a>
 ## D-013: Default models
 

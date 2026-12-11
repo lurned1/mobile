@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useStore, type PanelId } from "../store";
 import { Adventure } from "./Adventure";
 import { Bar, Icon } from "./ui";
+import { SyncBadge } from "./SyncBadge";
 import { InventoryPanel, QuestsPanel, SkillsPanel, StatusPanel } from "../panels/CharacterPanels";
 import { RelationshipsPanel, WorldPanel } from "../panels/WorldPanels";
 import { JournalPanel, MemoryPanel } from "../panels/MemoryPanels";
@@ -76,6 +77,7 @@ export function Game() {
             {view.ai.provider === "demo" && <span style={{ color: "var(--warn)" }}> · demo narrator</span>}
           </div>
         </div>
+        <SyncBadge />
         {tracked && (
           <button className="hidden md:block text-xs text-right max-w-64 truncate dim hover:text-[var(--text)]" onClick={() => setPanel("quests")} title="Tracked quest">
             <div className="muted">Tracking</div>

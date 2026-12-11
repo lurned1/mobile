@@ -3,6 +3,7 @@ import { api, type MemoryRecord, type SummaryRecord } from "../api";
 import { useStore } from "../store";
 import { Empty, Icon } from "../components/ui";
 import type { ProjectedState } from "../api";
+import { askConfirm } from "../platform";
 
 type S = ProjectedState;
 
@@ -272,7 +273,7 @@ function MemoryRow({ m, campaignId }: { m: MemoryRecord; campaignId: string }) {
               Mark unresolved
             </button>
           )}
-          <button className="btn btn-ghost btn-sm btn-danger" onClick={() => confirm("Remove this memory? (Undo restores it.)") && patch({ deleted: true })}>
+          <button className="btn btn-ghost btn-sm btn-danger" onClick={async () => (await askConfirm("Remove this memory? (Undo restores it.)")) && patch({ deleted: true })}>
             <Icon name="trash" size={13} /> Remove
           </button>
         </div>

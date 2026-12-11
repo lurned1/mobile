@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { openDb, type Db } from "../src/db/db";
+import { openDb } from "../src/db/db";
+import type { SqlDb as Db } from "../src/db/schema";
+import { openWasmDb } from "../src/artifact/wasmDb";
 import { Repo } from "../src/db/repo";
 import { Secrets } from "../src/ai/registry";
 import { DemoProvider } from "../src/ai/providers/demo";
@@ -17,8 +19,11 @@ export function initialState() {
   return buildInitialState(academy(), CHARACTER, "test").state;
 }
 
+// EVERWAKE_TEST_DRIVER=wasm runs every test against the browser's SQLite WASM driver.
+const wasm = process.env.EVERWAKE_TEST_DRIVER === "wasm" ? await (await import("@sqlite.org/sqlite-wasm")).default() : null;
+
 export function makeService(file = ":memory:"): { svc: GameService; db: Db; repo: Repo } {
-  const db = openDb(file);
+  const db = wasm ? openWasmDb(wasm) : openDb(file);
   const repo = new Repo(db);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "everwake-test-"));
   const svc = new GameService(repo, new Secrets(path.join(tmp, "secrets.json")), { scenariosDir: SCENARIOS, inlineMaintenance: true, providerOverride: () => new DemoProvider() });

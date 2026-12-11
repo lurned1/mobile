@@ -9,7 +9,7 @@ import type { AiSettings } from "../shared/api";
 import { AnthropicProvider } from "./providers/anthropic";
 import { DemoProvider } from "./providers/demo";
 import { OpenAICompatProvider } from "./providers/openaiCompat";
-import type { LLMProvider } from "./providers/types";
+import { AiUnavailableError, type LLMProvider } from "./providers/types";
 
 export type SecretName = "anthropic" | "openai" | "openrouter" | "gemini" | "local_base_url";
 
@@ -27,6 +27,7 @@ export const DEFAULT_AI: AiSettings = {
 
 export const PROVIDER_DEFAULTS: Record<AiSettings["provider"], { main: string; utility: string; embedding: string; label: string }> = {
   demo: { main: "demo-narrator", utility: "demo-narrator", embedding: "", label: "Demo narrator (offline, scripted — for trying the app and for tests)" },
+  claude: { main: "default", utility: "quick", embedding: "", label: "Claude (uses your claude.ai plan)" },
   anthropic: { main: "claude-opus-5-5", utility: "claude-haiku-5-5", embedding: "", label: "Anthropic Claude" },
   openai: { main: "gpt-5", utility: "gpt-5-mini", embedding: "text-embedding-3-small", label: "OpenAI" },
   openrouter: { main: "anthropic/claude-opus-5-5", utility: "anthropic/claude-haiku-5-5", embedding: "", label: "OpenRouter" },
@@ -87,6 +88,8 @@ export function makeProvider(aiIn: Partial<AiSettings>, secrets: Secrets): LLMPr
       return new OpenAICompatProvider({ name: "openrouter", baseUrl: "https://openrouter.ai/api/v1", apiKey: secrets.get("openrouter"), mainModel: ai.mainModel, utilityModel: ai.utilityModel, jsonMode: "json_object", extraHeaders: { "X-Title": "Everwake" } });
     case "gemini":
       return new OpenAICompatProvider({ name: "gemini", baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", apiKey: secrets.get("gemini"), mainModel: ai.mainModel, utilityModel: ai.utilityModel, jsonMode: "json_object", embeddingModel: ai.embeddingModel });
+    case "claude":
+      throw new AiUnavailableError("The claude.ai provider only works inside the Everwake artifact. Choose Anthropic (API key) here instead.");
     case "local":
       return new OpenAICompatProvider({ name: "local", baseUrl: secrets.get("local_base_url") ?? "http://127.0.0.1:11434/v1", mainModel: ai.mainModel, utilityModel: ai.utilityModel, jsonMode: "json_object", embeddingModel: ai.embeddingModel });
     default:

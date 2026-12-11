@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Scan the UI explicitly so the artifact build (rooted elsewhere) gets the same utilities. */
+@source "./";
 
 /* ---------------------------------------------------------------- theme --- */
 :root,

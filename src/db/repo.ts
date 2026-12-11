@@ -8,14 +8,14 @@
  * abandoned branches (undone turns, regenerated alternatives, edited pasts) can
  * never leak into the active timeline.
  */
-import zlib from "node:zlib";
+import { gunzipJson, gzipJson } from "../shared/bytes";
 import { formatStamp } from "../engine/clock";
 import type { GameEvent } from "../engine/events";
 import { applyEventMut } from "../engine/reducer";
 import type { EngineNote, Notification } from "../engine/tx";
 import type { GameState } from "../engine/types";
 import type { AiSettings, CampaignListItem, MemoryRecord, SummaryRecord, TurnView } from "../shared/api";
-import type { Db, Row } from "./db";
+import type { SqlDb as Db, Row } from "./schema";
 
 export const SNAPSHOT_EVERY = 50;
 
@@ -52,12 +52,8 @@ export interface NewTurn {
 
 const now = () => new Date().toISOString();
 
-function gz(state: GameState): Uint8Array {
-  return zlib.gzipSync(Buffer.from(JSON.stringify(state)));
-}
-function ungz(b: Uint8Array): GameState {
-  return JSON.parse(zlib.gunzipSync(b).toString("utf8"));
-}
+const gz = (state: GameState): Uint8Array => gzipJson(state);
+const ungz = (b: Uint8Array): GameState => gunzipJson<GameState>(b);
 const j = (v: unknown) => JSON.stringify(v ?? null);
 function pj<T>(v: unknown, fallback: T): T {
   if (typeof v !== "string") return fallback;

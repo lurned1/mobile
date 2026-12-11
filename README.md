@@ -11,9 +11,22 @@ Everwake is a text role-playing game you run on your own computer. An AI model i
 
 Before a turn is saved, the engine resolves its mechanics and then validates the narration. Every event is stored in a database. The story can therefore keep its integrity over thousands of turns, through branching timelines, and across months away from the game.
 
-A scripted **demo narrator** is included, so you can install and play without an API key. For real storytelling, connect Anthropic Claude, OpenAI, Google Gemini, OpenRouter, or a local model such as Ollama, LM Studio or llama.cpp.
+The easiest way to play is the [claude.ai version](#play-on-claudeai-no-api-key), which needs no key. A scripted **demo narrator** is included, so you can install and play without an API key. For real storytelling, connect Anthropic Claude, OpenAI, Google Gemini, OpenRouter, or a local model such as Ollama, LM Studio or llama.cpp.
 
-## Quick start
+## Play on claude.ai (no API key)
+
+Everwake also runs as a private claude.ai artifact: **https://claude.ai/artifact/Md12vYBfJ1WpKDAVSTam33**
+
+- Claude narrates using your claude.ai plan, so you need no API key and get no separate bill. Usage counts against your plan's limits.
+- The first time Claude is asked, claude.ai asks you to allow it.
+- Your campaigns save automatically to the artifact's private storage on your account (the badge in the header shows *Saved*). They come back on any device where you're signed in.
+- Play in one tab at a time. A second tab is refused rather than overwriting your save.
+- **Export** (per campaign) and **Download full backup** (Settings) save files to your device.
+- Settings → AI lets you pick the narrator's speed: Fast, Balanced or Best.
+
+To rebuild it: `npm run build:artifact` writes `dist/artifact/`, which is published as the artifact's files.
+
+## Quick start (local)
 
 Requirements: **Node.js 22.5 or newer**. Nothing else: the database is SQLite, built into Node.
 
@@ -74,6 +87,8 @@ Each turn goes through a fixed pipeline. The engine never trusts the narrator wi
 Undo, regenerate and rewind move a pointer in a tree of turns, so abandoned timelines never contaminate the active one. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/MEMORY_SYSTEM.md](docs/MEMORY_SYSTEM.md).
 
 ## Commands
+
+`npm run build:artifact` builds the claude.ai version into `dist/artifact/`.
 
 | Command | What it does |
 |---|---|

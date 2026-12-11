@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { api, type CampaignListItem } from "../api";
 import { useStore } from "../store";
 import { Icon, Modal } from "./ui";
-import { Row, Seg, type GlobalSettings } from "../panels/SettingsPanel";
+import { Row, Seg, TierRows, type GlobalSettings } from "../panels/SettingsPanel";
+import { askConfirm, exportCampaign } from "../platform";
+import { SyncBadge } from "./SyncBadge";
 
 export function Home() {
   const [list, setList] = useState<CampaignListItem[] | null>(null);
@@ -35,7 +37,8 @@ export function Home() {
             <h1 className="text-2xl font-semibold tracking-tight">Everwake</h1>
             <p className="dim text-sm mt-1">Stories that remember.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 items-center flex-wrap justify-end">
+            <SyncBadge />
             <button className="btn btn-ghost" onClick={() => setSettingsOpen(true)}>
               <Icon name="settings" size={16} /> AI setup
             </button>
@@ -70,15 +73,15 @@ export function Home() {
                   {c.characterName} · Lv. {c.level} · {c.locationName} · {c.stamp} · {c.turns} turns · last played {new Date(c.updatedAt).toLocaleDateString()}
                 </div>
               </button>
-              <a className="icon-btn" href={`/api/campaigns/${c.id}/export`} download title="Export save file" aria-label="Export save file">
+              <button className="icon-btn" onClick={() => exportCampaign(c.id, c.title)} title="Export save file" aria-label={`Export ${c.title}`}>
                 <Icon name="download" size={16} />
-              </a>
+              </button>
               <button
                 className="icon-btn"
                 title="Delete"
                 aria-label={`Delete ${c.title}`}
                 onClick={async () => {
-                  if (!confirm(`Delete "${c.title}" permanently? Export it first if you might want it back.`)) return;
+                  if (!(await askConfirm(`Delete "${c.title}" permanently? Export it first if you might want it back.`))) return;
                   await api.del(`/campaigns/${c.id}`);
                   void refresh();
                 }}
@@ -120,7 +123,9 @@ function GlobalAiModal({ onClose }: { onClose: () => void }) {
     <Modal title="AI setup" onClose={onClose}>
       <div className="text-sm">
         <p className="dim mb-4">
-          Choose which AI writes your story. New adventures use this default; each adventure can override it in its Settings panel. The <b>demo narrator</b> works offline with simple scripted prose so you can try the game; connect a real model for proper storytelling.
+          {g.mode === "artifact"
+            ? "Claude writes your story using your claude.ai plan; no API key is needed. Each adventure can change this in its Settings panel. The demo narrator is a simple scripted stand-in that uses none of your plan."
+            : "Choose which AI writes your story. New adventures use this default; each adventure can override it in its Settings panel. The demo narrator works offline with simple scripted prose so you can try the game; connect a real model for proper storytelling."}
         </p>
         <Row label="Default provider">
           <select className="field" value={provider} onChange={(e) => setAi({ provider: e.target.value as typeof provider, mainModel: "", utilityModel: "" })}>
@@ -131,7 +136,8 @@ function GlobalAiModal({ onClose }: { onClose: () => void }) {
             ))}
           </select>
         </Row>
-        {provider !== "demo" && (
+        {provider === "claude" && <TierRows ai={g.ai} onChange={(p) => setAi(p)} />}
+        {provider !== "demo" && provider !== "claude" && (
           <Row label={provider === "local" ? "Local server URL (OpenAI-compatible, e.g. http://localhost:11434/v1)" : `${g.providers[provider].label} API key — ${g.keys[keyName] ? "configured" : "not set"}`}>
             <div className="flex gap-1.5">
               <input className="field mono" type={provider === "local" ? "text" : "password"} autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder={g.keys[keyName] ? "•••••• (replace)" : ""} />
@@ -150,7 +156,7 @@ function GlobalAiModal({ onClose }: { onClose: () => void }) {
             <div className="text-xs muted mt-1">Stored only in data/secrets.json on this machine; never sent back to the browser.</div>
           </Row>
         )}
-        {provider !== "demo" && (
+        {provider !== "demo" && provider !== "claude" && (
           <>
             <Row label="Narrator model">
               <input className="field mono" defaultValue={g.ai.mainModel} placeholder={g.providers[provider].main} onBlur={(e) => setAi({ mainModel: e.target.value.trim() })} />

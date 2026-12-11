@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useStore } from "../store";
 import { Bar, Empty, fmtMinutes } from "../components/ui";
 import type { ProjectedState } from "../api";
+import { askConfirm } from "../platform";
 
 type S = ProjectedState;
 const sys = (body: unknown) => useStore.getState().action("/system", { action: body });
@@ -222,7 +223,7 @@ export function QuestsPanel({ s }: { s: S }) {
                 {q.tracked ? "Untrack" : "Track"}
               </button>
               {q.status === "active" && q.category !== "daily" && (
-                <button className="btn btn-sm btn-ghost btn-danger" onClick={() => confirm(`Abandon "${q.title}"? This may have consequences.`) && sys({ type: "quest", questId: q.id, action: "abandon" })}>
+                <button className="btn btn-sm btn-ghost btn-danger" onClick={async () => (await askConfirm(`Abandon "${q.title}"? This may have consequences.`)) && sys({ type: "quest", questId: q.id, action: "abandon" })}>
                   Abandon
                 </button>
               )}
