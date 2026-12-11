@@ -1,0 +1,252 @@
+{
+  "id": "northern-academy",
+  "title": "The Northern Academy",
+  "genre": "academy fantasy",
+  "universe": "Vellmark, a frontier city at the edge of the Pale Reach",
+  "premise": "You are a second-year student at the Northern Academy of Vellmark. Three days ago, something called the Ledger began speaking to you: status windows, quests, numbers no one else can see. Students have been disappearing on survey trips into the Undervault beneath the academy, and the faculty insists nothing is wrong.",
+  "narratorInstructions": "Keep the academy grounded: classes, chores, rivalries, exhaustion and quiet moments matter as much as danger. Teachers are busy and preoccupied, not omniscient. The Ledger is impersonal and terse when it speaks. Never explain the Ledger's origin: nobody, including the narrator voice, knows it.",
+  "customRules": [
+    "Only the player can see Ledger windows. NPCs do not know the player has a 'system'.",
+    "Awakened students are rare (about one in two hundred) and are watched closely by the faculty.",
+    "The Undervault is closed to students without a survey pass signed by a faculty member."
+  ],
+  "canon": [
+    {
+      "title": "Vellmark and the Pale Reach",
+      "text": "Vellmark is a walled city of stone and slate on the northern frontier. Beyond it lies the Pale Reach, a frozen expanse where old ruins surface each spring as the snow retreats. Winters are long; the city depends on caravans from the south and on salvage from the ruins.",
+      "locked": true
+    },
+    {
+      "title": "Awakening",
+      "text": "Some people 'awaken' in adolescence: they gain the ability to channel aether, a cold blue energy, through their bodies. Aether use costs mana (MP) and fatigue. Overuse causes nosebleeds, fainting, and in extreme cases 'hollowing', a permanent loss of the ability.",
+      "locked": true
+    },
+    {
+      "title": "The Northern Academy",
+      "text": "Founded 212 years ago to train awakened youth for frontier service. Three years of study. Students are ranked by term evaluations. The Headmistress, Ilse Varga, answers to the city council and the Crown's Frontier Office. Below the academy lies the Undervault, a pre-founding ruin used for supervised training surveys.",
+      "locked": true
+    },
+    {
+      "title": "Aether and magic",
+      "text": "Aether techniques are learned, not innate: they require practice and are improved by repetition. No technique can raise the dead, read minds, or travel instantly between places. Healing aether accelerates natural recovery but cannot regrow lost limbs.",
+      "locked": true
+    }
+  ],
+  "calendar": {
+    "monthNames": ["Deepfrost", "Iceturn", "Thawing", "Greenrise", "Highsun", "Embermonth", "Harvestide", "Fading", "Firstsnow", "Longnight"],
+    "seasonByMonth": ["Winter", "Winter", "Spring", "Spring", "Summer", "Summer", "Autumn", "Autumn", "Winter", "Winter"],
+    "daysPerMonth": 30,
+    "startYear": 1043,
+    "yearLabel": "AF",
+    "weekdayNames": ["Moonday", "Ironday", "Wellday", "Thornday", "Fireday", "Starday", "Restday"]
+  },
+  "start": { "day": 39, "hour": 7, "minute": 10 },
+  "climate": "cold",
+  "progression": {
+    "mode": "system",
+    "systemName": "The Ledger",
+    "currencies": ["marks"],
+    "dailyQuest": {
+      "title": "Daily Conditioning",
+      "description": "The Ledger requires daily conditioning. Progress is recorded automatically when you report it.",
+      "objectives": [
+        { "text": "Push-ups", "target": 50 },
+        { "text": "Run (laps of the training yard)", "target": 10 },
+        { "text": "Aether meditation (minutes)", "target": 30 }
+      ],
+      "rewardXp": 40,
+      "rewardAttrPoints": 1,
+      "penalty": "A dull, heavy ache settles into your limbs, as if the Ledger itself were disappointed."
+    }
+  },
+  "settings": { "tone": "grounded, quietly tense, occasionally warm", "difficulty": "balanced" },
+  "character": {
+    "pointPool": 10,
+    "baseAttr": 10,
+    "maxStartAttr": 16,
+    "startLocations": ["dorm_room"],
+    "startingItems": [
+      { "item": "student_uniform", "qty": 1, "equip": true },
+      { "item": "practice_dagger", "qty": 1, "equip": true },
+      { "item": "minor_salve", "qty": 2 },
+      { "item": "student_token", "qty": 1 }
+    ],
+    "startingSkills": ["aether_pulse", "steady_breathing"],
+    "startingCurrency": { "marks": 35 },
+    "suggestedOccupations": ["second-year student (combat track)", "second-year student (scholar track)", "scholarship student working in the kitchens"],
+    "backgroundHint": "Why did you come north? Who is waiting for you back home, if anyone? What do you want out of the academy?"
+  },
+  "locations": [
+    { "key": "academy", "name": "Northern Academy Grounds", "kind": "district", "description": "Slate-roofed halls around a frozen courtyard, ringed by a wall older than the city.", "connections": [{ "to": "city_gate_market", "minutes": 25 }] },
+    { "key": "dorm_room", "name": "Your Dormitory Room", "kind": "room", "parent": "academy", "description": "A narrow second-floor room in the east dormitory: a cot, a desk under a frosted window, a stove that never quite heats the corners.", "connections": [{ "to": "east_hallway", "minutes": 3 }] },
+    { "key": "east_hallway", "name": "Eastern Hallway", "kind": "building", "parent": "academy", "description": "A long corridor of tall windows and a cluttered notice board, connecting the dormitories to the lecture halls.", "connections": [{ "to": "lecture_hall", "minutes": 4 }, { "to": "great_hall", "minutes": 5 }, { "to": "archives", "minutes": 6 }, { "to": "training_yard", "minutes": 5 }, { "to": "academy", "minutes": 2 }] },
+    { "key": "lecture_hall", "name": "Lecture Hall Three", "kind": "room", "parent": "academy", "description": "Tiered benches, a chalkboard scarred by decades of diagrams, and a draft from the high windows.", "connections": [] },
+    { "key": "great_hall", "name": "The Great Hall", "kind": "building", "parent": "academy", "description": "Banners of each graduating class hang above long tables. Meals, assemblies and announcements happen here.", "connections": [] },
+    { "key": "archives", "name": "Academy Archives", "kind": "building", "parent": "academy", "description": "A three-storey stack of records, survey logs and maps, kept by an archivist who dislikes visitors. The lower level is locked.", "connections": [{ "to": "undervault_gate", "minutes": 8 }] },
+    { "key": "training_yard", "name": "Training Yard", "kind": "building", "parent": "academy", "description": "A packed-snow yard with wooden dummies, a running track, and a weapons rack under an awning.", "connections": [] },
+    { "key": "undervault_gate", "name": "Undervault Gate", "kind": "dungeon", "parent": "academy", "description": "An iron gate set in ancient stone at the bottom of the archives' service stairs. A ledger of signed survey passes hangs beside it.", "connections": [{ "to": "undervault_first", "minutes": 15 }] },
+    { "key": "undervault_first", "name": "Undervault — First Gallery", "kind": "dungeon", "description": "Cold, dripping corridors of carved stone. Old survey chalk marks the walls. Something moves in the deeper dark.", "connections": [], "discovered": false },
+    { "key": "city_gate_market", "name": "Gate Market", "kind": "district", "description": "Stalls of salvage, furs and hot spiced wine near the northern gate; caravan drivers trade rumors here.", "connections": [{ "to": "lantern_tavern", "minutes": 6 }] },
+    { "key": "lantern_tavern", "name": "The Blue Lantern", "kind": "building", "parent": "city_gate_market", "description": "A low, warm tavern popular with caravan crews and off-duty wardens.", "connections": [] }
+  ],
+  "factions": [
+    { "key": "faculty", "name": "Academy Faculty", "description": "The teachers and officers of the Northern Academy.", "ideology": "Order, discipline, the academy's reputation above all.", "leader": "ilse", "playerStanding": 5, "power": 70, "relations": { "wardens": 10 } },
+    { "key": "wardens", "name": "Frontier Wardens", "description": "Vellmark's soldiers and scouts of the Pale Reach.", "ideology": "Protect the frontier; distrust anything they cannot fight.", "playerStanding": 0, "power": 60, "relations": { "faculty": 10 } },
+    { "key": "quiet_hand", "name": "The Quiet Hand", "description": "A secret circle within the academy staff.", "ideology": "Unknown to outsiders.", "playerStanding": 0, "power": 35 }
+  ],
+  "npcs": [
+    {
+      "key": "elias", "name": "Elias Varn", "aliases": ["Elias"], "importance": 3, "age": "17", "gender": "male",
+      "appearance": "Thin, ink-stained fingers, a too-large grey scarf, hair he cuts himself.",
+      "occupation": "second-year student (scholar track)",
+      "background": "A clerk's son from the southern provinces. His older brother Tomas, a third-year, disappeared on an Undervault survey nineteen days ago. The faculty listed him as 'withdrawn from the academy'.",
+      "traits": ["quiet", "methodical", "proud", "loyal"], "speech": "Short, careful sentences. Rarely raises his voice. Folds and refolds paper when anxious.",
+      "values": ["family", "the truth", "keeping his word"], "flaws": ["holds grudges", "refuses help he did not ask for"],
+      "goals": ["Find out what happened to Tomas", "Keep his scholarship"],
+      "location": "east_hallway",
+      "schedule": [
+        { "fromHour": 7, "toHour": 8, "location": "east_hallway", "activity": "reading the notice board before class" },
+        { "fromHour": 8, "toHour": 13, "location": "lecture_hall", "activity": "in lectures" },
+        { "fromHour": 13, "toHour": 14, "location": "great_hall", "activity": "eating alone" },
+        { "fromHour": 14, "toHour": 19, "location": "archives", "activity": "searching survey records" },
+        { "fromHour": 19, "toHour": 7, "location": "east_hallway", "activity": "in his dormitory" }
+      ],
+      "factions": [], "level": 3, "metPlayer": true,
+      "relationships": [
+        { "to": "player", "dims": { "trust": 18, "friendship": 15, "familiarity": 30, "respect": 10 }, "label": "classmate", "reason": "Study partners in first year; you agreed three days ago to help him look for Tomas." }
+      ]
+    },
+    {
+      "key": "maren", "name": "Archivist Maren Holt", "aliases": ["Maren", "the Archivist"], "importance": 3, "age": "about 50", "gender": "female",
+      "appearance": "Grey braid, fingerless gloves, spectacles on a chain, smells of lamp oil.",
+      "occupation": "Keeper of the Academy Archives",
+      "background": "Has kept the archives for twenty years. Signs survey passes. Member of the Quiet Hand.",
+      "traits": ["guarded", "dry humor", "meticulous", "tired"], "speech": "Clipped and formal; answers questions with questions.",
+      "values": ["preserving knowledge", "protecting students (in her own way)"], "flaws": ["secretive", "condescending"],
+      "goals": ["Keep the lower archive sealed", "Prevent more students from going into the Undervault"],
+      "location": "archives",
+      "schedule": [
+        { "fromHour": 6, "toHour": 22, "location": "archives", "activity": "working in the archives" },
+        { "fromHour": 22, "toHour": 6, "location": "archives", "activity": "asleep in the archivist's quarters" }
+      ],
+      "factions": ["faculty", "quiet_hand"], "level": 18, "metPlayer": false,
+      "relationships": [{ "to": "elias", "dims": { "suspicion": 25, "familiarity": 20 }, "label": "persistent visitor", "reason": "Elias has been in the archives every afternoon." }]
+    },
+    {
+      "key": "ilse", "name": "Headmistress Ilse Varga", "aliases": ["the Headmistress", "Varga"], "importance": 3, "age": "61", "gender": "female",
+      "appearance": "Tall, silver-haired, a warden's scar along the jaw, always in black.",
+      "occupation": "Headmistress of the Northern Academy",
+      "background": "A former Frontier Warden captain. Under pressure from the council over the disappearances.",
+      "traits": ["formidable", "pragmatic", "controlled"], "speech": "Measured, cold, precise; never repeats herself.",
+      "values": ["the academy's survival", "duty"], "flaws": ["ruthless when cornered"],
+      "goals": ["Keep the disappearances quiet until the council's inspection"],
+      "location": "great_hall", "schedule": [{ "fromHour": 8, "toHour": 20, "location": "great_hall", "activity": "in her office above the Great Hall" }],
+      "factions": ["faculty"], "level": 35, "metPlayer": true,
+      "relationships": [{ "to": "player", "dims": { "familiarity": 5 }, "label": "headmistress", "reason": "You are one of several hundred students." }]
+    },
+    {
+      "key": "kara", "name": "Kara Dunmore", "aliases": ["Kara"], "importance": 2, "age": "18", "gender": "female",
+      "appearance": "Broad-shouldered, cropped red hair, practice bruises on her knuckles.",
+      "occupation": "second-year student (combat track), top of the year in duels",
+      "background": "Daughter of a warden family. Ambitious; sees every awakened student as competition.",
+      "traits": ["competitive", "blunt", "honest", "impatient"], "speech": "Loud, teasing, direct; uses surnames.",
+      "values": ["strength", "fair fights"], "flaws": ["arrogant", "jealous"],
+      "goals": ["Rank first at the end-of-term evaluation", "Join the Wardens' scout corps"],
+      "location": "training_yard",
+      "schedule": [
+        { "fromHour": 6, "toHour": 8, "location": "training_yard", "activity": "morning drills" },
+        { "fromHour": 8, "toHour": 13, "location": "lecture_hall", "activity": "in lectures" },
+        { "fromHour": 13, "toHour": 14, "location": "great_hall", "activity": "eating with friends" },
+        { "fromHour": 14, "toHour": 19, "location": "training_yard", "activity": "sparring" }
+      ],
+      "factions": ["wardens"], "level": 5, "metPlayer": true,
+      "relationships": [{ "to": "player", "dims": { "rivalry": 20, "respect": 5, "familiarity": 25 }, "label": "rival", "reason": "You beat her once in a first-year practice bout. She has not forgotten." }]
+    },
+    {
+      "key": "osric", "name": "Osric Bell", "aliases": ["Osric", "Old Bell"], "importance": 1, "age": "70s", "gender": "male",
+      "appearance": "Stooped, cheerful, missing two fingers on his left hand.",
+      "occupation": "Groundskeeper",
+      "background": "Has worked at the academy for forty years and sees everything.",
+      "traits": ["chatty", "observant", "kind"], "speech": "Rambling, folksy, full of old sayings.",
+      "values": ["the students' wellbeing"], "flaws": ["gossip"],
+      "goals": ["Retire before the next winter"],
+      "location": "academy", "schedule": [{ "fromHour": 5, "toHour": 18, "location": "academy", "activity": "clearing snow and fixing things" }],
+      "factions": [], "level": 2, "metPlayer": true,
+      "relationships": [{ "to": "player", "dims": { "friendship": 10, "familiarity": 20 }, "label": "groundskeeper", "reason": "He sometimes slips you leftover bread." }]
+    },
+    {
+      "key": "tomas", "name": "Tomas Varn", "aliases": ["Tomas"], "status": "missing", "importance": 3, "age": "19", "gender": "male",
+      "appearance": "Taller and broader than Elias, same grey eyes.",
+      "occupation": "third-year student (survey track)",
+      "background": "Elias's older brother. Went into the Undervault on a survey nineteen days ago and did not come back.",
+      "traits": ["reckless", "charming", "curious"], "speech": "Warm and joking.",
+      "values": ["his brother", "discovery"], "flaws": ["takes risks"],
+      "goals": ["Survive", "Get back to Elias"],
+      "location": "undervault_first", "factions": [], "level": 9, "metPlayer": false,
+      "relationships": [{ "to": "elias", "dims": { "friendship": 70, "trust": 70, "loyalty": 60, "familiarity": 90 }, "label": "younger brother", "reason": "Brothers." }]
+    }
+  ],
+  "items": [
+    { "key": "student_uniform", "name": "Academy Uniform", "description": "Grey wool coat with the academy's silver star at the collar.", "type": "armor", "slot": "body", "rarity": "common", "maxDurability": 60, "value": 20, "equipEffects": [{ "kind": "defense", "amount": 2 }] },
+    { "key": "practice_dagger", "name": "Practice Dagger", "description": "A dulled academy-issue blade. Good for drills, poor for anything real.", "type": "weapon", "slot": "main_hand", "rarity": "common", "maxDurability": 50, "value": 8, "equipEffects": [{ "kind": "attr", "key": "agi", "amount": 1 }] },
+    { "key": "minor_salve", "name": "Minor Healing Salve", "description": "A tin of pungent herbal paste. Closes small wounds.", "type": "consumable", "rarity": "common", "value": 6, "effects": [{ "kind": "heal_hp", "amount": 30 }] },
+    { "key": "student_token", "name": "Student Token", "description": "Brass token that admits you to academy buildings. Not valid for the Undervault.", "type": "quest", "rarity": "common", "value": 0 },
+    { "key": "tomas_survey_page", "name": "Torn Survey Page", "description": "A page torn from a survey log, signed 'T. Varn'. The last line reads: 'gallery two — someone else is down here'.", "type": "quest", "rarity": "uncommon", "value": 0 }
+  ],
+  "skills": [
+    { "key": "aether_pulse", "name": "Aether Pulse", "description": "Push a short burst of aether through your hands: a shove, a spark, or a jolt to a lock.", "type": "active", "cost": { "mp": 8 }, "cooldownMinutes": 1, "scalingAttr": "int", "checkBonusPerLevel": 1.5, "evolvesTo": { "skill": "aether_lance", "atLevel": 5 } },
+    { "key": "aether_lance", "name": "Aether Lance", "description": "A focused spear of cold aether. Strong enough to break stone at close range.", "type": "active", "cost": { "mp": 20 }, "cooldownMinutes": 5, "scalingAttr": "int", "checkBonusPerLevel": 2.5 },
+    { "key": "steady_breathing", "name": "Steady Breathing", "description": "Passive. Controlled breathing that helps you keep your head under pressure.", "type": "passive", "scalingAttr": "wil", "checkBonusPerLevel": 1 },
+    { "key": "keen_eye", "name": "Keen Eye", "description": "Passive. You notice what others overlook.", "type": "passive", "scalingAttr": "per", "checkBonusPerLevel": 1.5, "prerequisites": { "attrs": { "per": 14 } }, "tags": ["auto_unlock"] },
+    { "key": "still_mind", "name": "Still Mind", "description": "Hidden. Your aether settles completely while you breathe steadily, making you nearly invisible to aether-sense.", "type": "hidden", "scalingAttr": "wil", "checkBonusPerLevel": 2, "combo": { "skills": ["aether_pulse", "steady_breathing"], "minLevel": 3 } }
+  ],
+  "facts": [
+    { "text": "Tomas Varn is alive, trapped beyond a collapsed passage in the Undervault's second gallery.", "truth": "true", "category": "secret", "knownBy": [{ "entity": "maren", "how": "inferred" }], "leakKeywords": ["alive", "trapped", "collapsed", "second gallery"], "subjects": ["tomas"] },
+    { "text": "Archivist Maren Holt sealed the lower archive after finding a survey log that mentions 'someone else' in the Undervault.", "truth": "true", "category": "secret", "knownBy": [{ "entity": "maren", "how": "witnessed" }], "leakKeywords": ["sealed the lower archive", "someone else is down", "mentions someone else"], "subjects": ["maren"] },
+    { "text": "The Quiet Hand is a circle of staff members who believe something intelligent lives in the Undervault.", "truth": "true", "category": "secret", "knownBy": [{ "entity": "maren", "how": "witnessed" }], "leakKeywords": ["quiet hand", "something intelligent"], "subjects": [] },
+    { "text": "Students say Tomas Varn ran away to the southern provinces because of gambling debts.", "truth": "false", "category": "rumor", "knownBy": [{ "entity": "kara", "how": "rumor" }, { "entity": "osric", "how": "rumor", "believes": false }], "subjects": ["tomas"] },
+    { "text": "The faculty officially listed Tomas Varn as 'withdrawn from the academy'.", "truth": "true", "category": "event", "common": true, "subjects": ["tomas"] },
+    { "text": "Three students have disappeared on Undervault surveys this year.", "truth": "true", "category": "event", "knownBy": [{ "entity": "ilse", "how": "witnessed" }, { "entity": "maren", "how": "witnessed" }, { "entity": "osric", "how": "inferred" }], "leakKeywords": ["three students"], "subjects": [] },
+    { "text": "The player has awakened a 'system' called the Ledger that only they can see.", "truth": "true", "category": "secret", "knownBy": [{ "entity": "player", "how": "innate" }], "leakKeywords": ["ledger", "status window", "your system"], "subjects": ["player"] }
+  ],
+  "threads": [
+    { "type": "promise", "text": "You promised Elias you would help him find out what happened to his brother Tomas.", "importance": 9, "involved": ["player", "elias"] },
+    { "type": "meeting", "text": "You agreed to meet Elias outside the archives at four in the afternoon on Starday (Day 41) to search the survey records together.", "importance": 7, "involved": ["elias"], "location": "archives", "dueInHours": 56.8 },
+    { "type": "mystery", "text": "Why did the faculty list Tomas as 'withdrawn' instead of missing?", "importance": 6, "involved": ["tomas", "ilse"] },
+    { "type": "foreshadowing", "text": "Old Bell mentioned hearing knocking from under the archive floor at night.", "importance": 4, "involved": ["osric"], "location": "archives" }
+  ],
+  "quests": [
+    {
+      "title": "The Forgotten Promise",
+      "description": "Elias is waiting for news about his missing brother. You agreed to help him.",
+      "category": "character",
+      "difficulty": "hard",
+      "objectives": [
+        { "text": "Speak with Elias" },
+        { "text": "Investigate the academy archives" },
+        { "text": "Discover Tomas's whereabouts" }
+      ],
+      "giver": "elias",
+      "relatedNpcs": ["tomas"],
+      "relatedLocations": ["archives"],
+      "timeLimitDays": 12,
+      "accepted": true,
+      "otherRewards": ["Unknown reward"]
+    }
+  ],
+  "scheduled": [
+    { "text": "The Headmistress calls an emergency assembly in the Great Hall: all students must attend. She announces that the Undervault is closed until further notice and that 'rumors will be treated as breaches of discipline'.", "day": 41, "hour": 15.5, "location": "great_hall", "involved": ["ilse"], "public": true },
+    { "text": "A caravan arrives at the Gate Market with news that a warden patrol found strange carved stones surfacing in the Pale Reach.", "day": 44, "hour": 10, "location": "city_gate_market", "public": true },
+    { "text": "The city council's inspectors arrive at the academy for their term inspection.", "day": 52, "hour": 9, "location": "great_hall", "involved": ["ilse"], "public": true }
+  ],
+  "opening": {
+    "text": "Grey light seeps through the frost on your window. Somewhere below, Old Bell is scraping snow off the courtyard steps, the same slow rhythm as every morning.\n\nIt has been three days since the voice first spoke inside your head, and three days since the first translucent window opened in front of your eyes. It is still there when you blink. It does not go away.\n\n[THE LEDGER]\n\nDay 39 · 7:10 AM\nDaily Conditioning has been assigned.\n\nYour first lecture starts at eight. On the desk, beside your coat, lies the note Elias slipped under your door last night: \"Starday. Four o'clock. Archives. Please.\"",
+    "presentNpcs": [],
+    "suggestions": [
+      "Check the Ledger's status window.",
+      "Read Elias's note again and get dressed for class.",
+      "Head to the training yard to start the daily conditioning.",
+      "Go looking for Elias in the eastern hallway before lectures."
+    ]
+  }
+}
